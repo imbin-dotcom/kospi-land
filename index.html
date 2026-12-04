@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KOSPI LAND 롤러코스터</title>
+<!-- Galmuri(픽셀 한글): 배포한 사이트에서는 로드됨, Claude 미리보기에서는 차단되어 대체 글꼴로 보임 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.39.3/dist/galmuri.css">
+<!-- SUIT(챕터·그래프 글씨): 배포한 사이트에서 로드됨, Claude 미리보기에서는 Noto Sans KR로 대체 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/static/woff2/SUIT.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Diphylleia&family=Do+Hyeon&family=DotGothic16&family=Noto+Sans+KR:wght@200;300;400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 한국일보 WHAT IF처럼 — 검은 화면의 타자기 날짜, 짧은 자막, CHOICE 01/02
+   IDEA: 2026 코스피 종가로 깐 놀이공원 KOSPI LAND. 1부는 1인칭 픽셀 영상, 2부는 검은 화면 스크롤 해설
+   PICTURE: 1부 = 픽셀 1인칭 롤러코스터(선택하면 자동 주행), 2부 = 스크롤에 따라 떠오르는 3D 레일·블록·동전탑
+   COLOUR and TYPE: 검정 바탕, 상승 빨강 #ff3b5c 하락 파랑 #3d8bff 강조 노랑 #ffd23f / 큰 글: 영상 Do Hyeon · 아래 기사 Diphylleia, 본문 Noto Sans KR, HUD 픽셀
+   LAYOUT: 첫 화면 = 영상(전체 화면), 끝나면 스크롤 잠금 해제 → 장(章)별 3D 해설 → 용어 → 출처 */
+:root{color-scheme:dark;--plain:'SUIT','Noto Sans KR',system-ui,sans-serif;--red:#ff3b5c;--blue:#3d8bff;--yel:#ffd23f;--ink:#f4f1ea;--mute:#9a9cab}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:#000;color:var(--ink);font:17px/1.7 'Noto Sans KR',system-ui,sans-serif;overflow-x:clip}
+html.lock,html.lock body{overflow:hidden}
+/* ── 1부: 영상 ── */
+#film{position:relative;height:100vh;height:100svh;overflow:hidden;background:#000;user-select:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;opacity:0;transition:opacity 1.2s}
+#cv.on{opacity:1}
+.vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55));}
+.flash{position:absolute;inset:0;background:var(--red);opacity:0;pointer-events:none;transition:opacity .4s}.flash.on{opacity:.5}
+#black{position:absolute;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:0 6vw;transition:opacity 1s;z-index:4}
+#black.off{opacity:0;pointer-events:none}
+#black .l1{font-size:clamp(17px,2.2vw,24px);color:#a9b6cc;min-height:1.5em}
+#black .l2{font-family:'Do Hyeon',sans-serif;font-size:clamp(32px,5.6vw,64px);line-height:1.2;color:#fff;min-height:1.2em;opacity:0;transform:translateY(10px);transition:all .9s}
+#black .l3{font-size:clamp(14px,1.6vw,17px);color:#8d93a6;opacity:0;transition:opacity .9s .2s}
+#black .show{opacity:1;transform:none}
+.cur{display:inline-block;width:.5em;height:1.05em;background:#6d7385;vertical-align:-3px;margin-left:2px;animation:blink .9s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.hud{position:absolute;left:16px;right:16px;top:14px;display:flex;justify-content:space-between;gap:10px;z-index:3;pointer-events:none;opacity:0;transition:opacity .8s;font-family:'Galmuri11','DotGothic16',monospace}
+.hud.on{opacity:1}
+.bd{background:rgba(0,0,0,.72);border:2px solid #f4f1ea;padding:6px 10px;font-size:13px;line-height:1.3}
+.bd .n{font-family:'DotGothic16','Galmuri11',monospace;font-size:clamp(18px,2.4vw,26px)}
+.up{color:#ff6b86}.dn{color:#6fa8ff}
+.gauge{margin-top:6px;width:160px}.gauge i{display:block;height:6px;background:var(--red);margin-top:3px}
+.ctrl{position:absolute;right:16px;bottom:14px;display:flex;gap:8px;z-index:6}
+.cb{font:inherit;font-size:13px;color:#fff;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:6px 12px;cursor:pointer;min-height:36px}
+.cap{position:absolute;left:50%;bottom:clamp(90px,16vh,150px);transform:translateX(-50%);max-width:min(760px,90vw);background:rgba(20,20,24,.78);border-radius:10px;padding:10px 18px;font-size:clamp(15px,1.8vw,19px);font-weight:500;text-align:center;z-index:3;opacity:0;transition:opacity .4s}
+.cap.on{opacity:1}
+.push{position:absolute;left:50%;top:clamp(80px,14vh,120px);transform:translate(-50%,-20px);width:min(380px,88vw);background:rgba(246,244,239,.97);color:#111;border-radius:18px;padding:12px 14px;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:3;opacity:0;transition:all .45s}
+.push.on{opacity:1;transform:translate(-50%,0)}
+.push small{display:flex;justify-content:space-between;color:#666;font-size:12px}
+.msgs{position:absolute;left:50%;top:clamp(80px,14vh,120px);transform:translateX(-50%);width:min(380px,88vw);display:flex;flex-direction:column;gap:8px;z-index:3}
+.msg{background:rgba(36,34,48,.94);border-radius:16px;padding:9px 13px;font-size:15px;display:flex;gap:10px;align-items:center;animation:drop .4s ease-out both}
+.msg .av{flex:0 0 34px;height:34px;border-radius:50%;background:#ff8fb0;color:#000;display:flex;align-items:center;justify-content:center;font-weight:700}
+.msg.me{background:var(--yel);color:#000;font-style:italic;justify-content:flex-end}
+@keyframes drop{from{opacity:0;transform:translateY(-14px)}}
+.choices{position:absolute;left:50%;bottom:clamp(20px,5vh,48px);transform:translateX(-50%);width:min(860px,92vw);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;z-index:5}
+.ch{font:inherit;text-align:left;color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:20px 24px;cursor:pointer;backdrop-filter:blur(8px);animation:rise .6s ease-out both;min-height:44px}
+.ch.a{background:rgba(110,24,40,.82)}.ch.b{background:rgba(22,48,96,.82)}
+.ch:hover,.ch:focus-visible{transform:translateY(-3px);border-color:var(--yel);outline:none}
+.ch .k{display:block;font-family:'DotGothic16',monospace;font-size:13px;letter-spacing:2px;color:#d9d4c8}
+.ch .t{display:flex;align-items:center;gap:10px;font-family:'Do Hyeon',sans-serif;font-size:clamp(22px,2.8vw,30px);margin:8px 0 6px}
+.ch .s{display:block;font-size:14px;color:#e0dcd2}
+.ch:nth-child(2){animation-delay:.15s}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}}
+.ask{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(clamp(20px,5vh,48px) + 150px);font-family:'Do Hyeon',sans-serif;font-size:clamp(24px,3.4vw,40px);text-align:center;text-shadow:0 2px 0 #000,0 0 18px rgba(0,0,0,.8);z-index:5;white-space:nowrap}
+.ask small{display:block;font-size:.6em;color:var(--yel)}
+.tap{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:12px;color:rgba(255,255,255,.55);z-index:3;pointer-events:none}
+.end{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:7;background:rgba(0,0,0,.6);padding:16px}
+.endc{width:min(560px,94vw);max-height:92%;overflow:auto;background:#111018;border:1px solid #3b3950;border-radius:18px;padding:24px;animation:rise .7s ease-out both}
+.endc h2{font-family:'Do Hyeon',sans-serif;font-weight:400;font-size:clamp(30px,4.4vw,44px);line-height:1.15;margin:6px 0 10px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #2c2a3c;font-size:15px}
+.row span:last-child{white-space:nowrap}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.bt{font:inherit;font-family:'Do Hyeon',sans-serif;font-size:20px;padding:10px 18px;border-radius:12px;border:0;cursor:pointer;min-height:44px}
+.bt.y{background:var(--yel);color:#000}.bt.g{background:#2a2838;color:#fff}
+.downhint{position:absolute;left:0;right:0;bottom:22px;text-align:center;font-family:'Do Hyeon',sans-serif;font-size:22px;z-index:8;animation:bob 1.3s infinite;display:none}
+@keyframes bob{50%{transform:translateY(8px)}}
+/* ── 2부: 스크롤 해설 ── */
+.st{position:relative}
+.beat{min-height:90vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12vh 6vw}
+.big{font-family:'Diphylleia',sans-serif;font-size:clamp(34px,6vw,72px);line-height:1.18;margin:0;text-wrap:balance}
+.mid{font-size:clamp(18px,2.2vw,24px);color:#c9c6bd;max-width:720px;margin:18px auto 0}
+.small{font-size:14px;color:var(--mute);margin-top:14px}
+.rv{opacity:0;transform:translateY(40px);filter:blur(6px);transition:opacity 1.1s,transform 1.1s,filter 1.1s}
+.rv.in{opacity:1;transform:none;filter:none}
+.rv.d1{transition-delay:.25s}.rv.d2{transition-delay:.5s}.rv.d3{transition-delay:.75s}
+em.r{font-style:normal;color:var(--red)}em.b{font-style:normal;color:var(--blue)}em.y{font-style:normal;color:var(--yel)}
+.chap{font-family:var(--plain);font-weight:700;color:var(--yel);letter-spacing:2px;font-size:14px;margin-bottom:16px}
+.bc3{position:relative;width:min(1150px,96vw);height:clamp(380px,64vh,640px);margin:clamp(40px,8vh,90px) auto 0}
+.bc3 canvas{position:absolute;inset:0;width:100%;height:100%}
+.t3{position:absolute;left:0;top:0;transform:translate(-50%,-100%);white-space:nowrap;font-family:var(--plain);font-weight:300;letter-spacing:.08em;color:#f4f1ea;font-size:clamp(14px,1.5vw,18px);opacity:0;transition:opacity .6s;pointer-events:none}
+.t3.ax{color:#6f6c80;font-size:12px;transform:translate(-100%,-50%)}
+.t3.mo{color:#8d8b9c;font-size:13px;transform:translate(-50%,0)}
+.t3.pct{font-weight:200;font-size:clamp(30px,4.8vw,64px);letter-spacing:.04em}
+.t3.on{opacity:1}
+.bigchart{width:min(1100px,94vw);margin:clamp(70px,11vh,120px) auto 0}
+.bigchart svg{display:block;width:100%;overflow:visible;font-family:var(--plain)}
+.bigchart .ax{fill:#6f6c80;font-size:12px;font-weight:300;letter-spacing:.08em}
+.bigchart .nm{fill:#f4f1ea;font-size:clamp(14px,1.6vw,19px);font-weight:300;letter-spacing:.08em}
+.bigchart .sb{fill:#8d8b9c;font-size:12px;font-weight:300;letter-spacing:.06em}
+.bigchart .big2{font-size:clamp(28px,4.4vw,56px);font-weight:200;letter-spacing:.06em}
+.bigchart .up2{fill:#ff6b86}.bigchart .dn2{fill:#6fa8ff}
+.bigchart .lb,.bigchart .br,.bigchart text[data-x]{opacity:0;transition:opacity .6s}
+.bigchart .on{opacity:1!important}
+.bigchart .br.on{transition-delay:.3s}
+.tower{display:flex;gap:min(10vw,120px);align-items:flex-end;justify-content:center;perspective:900px;margin-top:40px}
+.stk{transform-style:preserve-3d;transform:rotateX(-18deg) rotateY(-32deg);position:relative;width:90px}
+.slab{width:90px;height:7px;background:var(--yel);border:1px solid #8a6b00;margin-top:1px;transform:translateY(-60px);opacity:0;transition:all .5s}
+.in .slab{transform:none;opacity:1}
+.stk p{margin:10px 0 0;font-size:14px;color:#c9c6bd;text-align:center}
+.dots{display:grid;grid-template-columns:repeat(41,minmax(0,1fr));gap:3px;width:min(820px,92vw);margin:40px auto 0;transform:perspective(900px) rotateX(48deg);transform-style:preserve-3d}
+.dots i{aspect-ratio:1;background:#1f3c7a;transition:transform .8s,background .8s}
+.in .dots i.u{background:var(--red);transform:translateZ(18px)}
+.legend{display:flex;gap:24px;justify-content:center;margin-top:18px;font-size:15px}
+.flip{width:180px;height:120px;perspective:600px;margin:36px auto 0}
+.flip div{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-family:var(--plain);font-weight:700;font-size:54px;background:#151420;border:2px solid #f4f1ea;border-radius:10px;transform:rotateX(90deg);transition:transform 1s .3s}
+.in .flip div{transform:rotateX(0)}
+.coins{display:flex;gap:60px;justify-content:center;align-items:flex-end;margin-top:40px;perspective:900px}
+.cstk{display:flex;flex-direction:column-reverse;transition:transform 1.2s cubic-bezier(.5,0,.7,1) 1s,opacity 1.2s 1s;transform-origin:bottom right}
+.cstk b{display:block;width:120px;height:34px;border-radius:50%;margin-top:-22px;border:2px solid #000;box-shadow:0 8px 0 #6b5300}
+.cstk b.l{box-shadow:0 8px 0 #4b4d5a}
+.cstk b.m{background:var(--yel)}.cstk b.l{background:#9a9cab}
+.topple.in .cstk.fall{transform:rotate(78deg) translate(20px,-40px);opacity:.4}
+.stamp{display:inline-block;margin-top:24px;font-family:'Diphylleia',sans-serif;font-size:34px;color:var(--red);border:4px solid var(--red);padding:4px 16px;transform:rotate(-8deg) scale(2);opacity:0;transition:all .5s 1.2s}
+.topple.in .stamp{transform:rotate(-8deg);opacity:1}
+.vs{display:flex;gap:min(12vw,140px);justify-content:center;align-items:center;margin-top:40px;perspective:900px;height:320px}
+.vb{width:110px;transform-style:preserve-3d;transform:rotateY(-24deg) rotateX(8deg);text-align:center}
+.vb .bar{width:110px;height:var(--h);transform:scaleY(0);transition:transform 1.2s .3s cubic-bezier(.2,.8,.2,1);box-shadow:16px -10px 0 rgba(255,255,255,.08)}
+.vb.u .bar{background:linear-gradient(#ff6b86,#a01c3a);transform-origin:bottom}
+.vb.d .bar{background:linear-gradient(#1d3f8f,#6fa8ff);transform-origin:top}
+.in .vb .bar{transform:scaleY(1)}
+.vb p{margin:8px 0;font-size:15px}.vb .n{font-family:var(--plain);font-weight:700;font-size:22px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;width:min(980px,92vw);margin:36px auto 0}
+.card{height:230px;perspective:900px;cursor:pointer}
+.card>div{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .8s}
+.card.on>div,.card:focus-visible>div{transform:rotateY(180deg)}
+.card .f,.card .k{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;display:flex;flex-direction:column;justify-content:center;padding:18px;text-align:left}
+.card .f{background:#151420;border:1px solid #3b3950;font-family:'Diphylleia',sans-serif;font-size:30px;align-items:center;text-align:center}
+.card .f small{font-family:'Noto Sans KR';font-size:12px;color:var(--mute);margin-top:6px}
+.card .k{background:#fff8dc;color:#1a1a1a;transform:rotateY(180deg);font-size:14.5px;line-height:1.65;justify-content:flex-start;gap:8px;font-family:var(--plain)}
+.card .k .df{font-size:19px;font-weight:500;color:#111;line-height:1.55;margin-top:6px}
+.card .k .an{color:#333}
+.card .k .ex{background:#1a1a1a;color:#f4f1ea;border-radius:8px;padding:8px 10px;font-size:13.5px;margin-top:auto}
+.card .k .ex span{display:block;font-size:11.5px;color:#ffd23f;font-weight:700;margin-bottom:2px}
+.card .k mark{background:none;color:#d0103a;font-weight:700}
+.card .f .hint{font-family:var(--plain);font-size:12px;color:#ffd23f;margin-top:14px}
+.src{max-width:780px;margin:0 auto;padding:60px 6vw 40px;font-size:14px;color:#b9b6c8}
+.src h3{font-family:'Diphylleia',sans-serif;font-weight:400;font-size:28px;color:#fff;margin:0 0 10px}
+#story .bt{font-family:'Diphylleia',sans-serif}
+.src a{color:#8fc3ff}
+footer{text-align:center;color:#6f6c80;font-size:13px;padding:30px 6vw 60px;border-top:1px solid #1d1c28}
+
+/* ── 풀스크린 스크롤 장면 ── */
+.sc{position:relative;height:460vh}
+.sc .pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#050508}
+.sc canvas{position:absolute;inset:0;width:100%;height:100%;transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.ring{position:absolute;border:4px solid #ff4d4d;border-radius:50%;box-shadow:0 0 0 3px #000,0 0 40px rgba(255,77,77,.55);transform:translate(-50%,-50%) scale(.5);opacity:0;transition:all .6s;pointer-events:none}
+.ring.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.dim{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .6s}
+.dim.on{opacity:1}
+svg.ln{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+svg.ln path,svg.ln line{fill:none;stroke:#fff;stroke-width:2.5;stroke-dasharray:var(--len,2000);stroke-dashoffset:var(--len,2000);transition:stroke-dashoffset 1.2s ease}
+svg.ln .on{stroke-dashoffset:0}
+.box{position:absolute;background:#0b0b0e;border:1px solid #2a2a30;border-top:3px solid #ff4d4d;border-radius:6px;padding:14px 26px 18px;text-align:center;transform:translate(-50%,-50%) translateY(18px);opacity:0;transition:all .6s;pointer-events:none;white-space:nowrap}
+.box.on{opacity:1;transform:translate(-50%,-50%)}
+.box small{display:block;font-size:13px;color:#b9b9c4;letter-spacing:2px;margin-bottom:4px}
+.box b{display:block;font-weight:700;font-size:clamp(44px,6.4vw,84px);line-height:1;color:#fff}
+.box b span{color:#ff4d4d;font-size:.42em;margin-left:4px}
+.box i{display:block;font-style:normal;font-size:13px;color:#9a9aa6;margin-top:6px}
+.sub{position:absolute;left:50%;bottom:7vh;transform:translateX(-50%);width:min(860px,90vw);text-align:center;font-size:clamp(18px,2.1vw,25px);font-weight:700;line-height:1.75;text-shadow:0 2px 10px #000,0 0 3px #000;opacity:0;transition:opacity .5s}
+.sub.on{opacity:1}
+.sub em,.fact em{font-style:normal;color:#ff6b6b}
+.tag{position:absolute;transform:translate(-50%,-100%);text-align:center;opacity:0;transition:opacity .6s .4s;pointer-events:none}
+.tag.on{opacity:1}
+.tag .lb{background:#111;border-top:3px solid #ff4d4d;padding:6px 12px;font-weight:700;font-size:15px;white-space:nowrap}
+.tag .stm{width:2px;height:34px;background:#fff;margin:0 auto}
+.tag .dt{width:18px;height:18px;border:3px solid #ff4d4d;border-radius:50%;margin:0 auto -9px;background:#000;box-shadow:0 0 14px #ff4d4d}
+.title{position:absolute;transform:translate(-50%,-100%);background:#111;border-top:3px solid #ff4d4d;padding:8px 22px 10px;text-align:center;opacity:0;transition:opacity .6s .6s;pointer-events:none}
+.title.on{opacity:1}
+.title small{display:block;font-size:13px;color:#c9c9d2}
+.title b{font-size:clamp(26px,3.4vw,42px);font-weight:700;line-height:1.2}
+.fact{position:absolute;left:50%;top:50%;transform:translate(-50%,-44%);width:min(840px,90vw);background:rgba(12,12,14,.9);border:1px solid #2a2a30;border-radius:10px;padding:clamp(22px,4vw,48px);font-size:clamp(17px,2vw,22px);font-weight:500;line-height:1.95;opacity:0;transition:all .7s;pointer-events:none}
+.fact.on{opacity:1;transform:translate(-50%,-50%)}
+.fact .q{color:#ff4d4d;font-size:40px;line-height:1;font-weight:700}
+.fact small{display:block;margin-top:14px;font-size:13px;color:#8d8d99;font-weight:400}
+.legend2{position:absolute;right:4vw;top:4vh;background:rgba(0,0,0,.7);padding:8px 12px;font-size:13px;border-radius:6px;opacity:0;transition:opacity .5s}
+.legend2.on{opacity:1}
+.legend2 .gr{width:180px;height:10px;margin:6px 0 2px;background:linear-gradient(90deg,#1a0533,#7a1fa2,#e8364f,#ff9a1f,#ffe95c)}
+.legend2 .ends{display:flex;justify-content:space-between;color:#aaa;font-size:12px}
+.phone{position:absolute;left:38%;top:50%;width:min(290px,60vw);aspect-ratio:9/18.5;transform:translate(-50%,-50%) perspective(1200px) rotateY(var(--ry,-28deg)) rotateX(8deg);transition:transform .3s linear;border-radius:42px;background:#0e0e12;border:10px solid #1d1d24;box-shadow:40px 50px 90px rgba(0,0,0,.85),inset 0 0 0 2px #333;overflow:hidden;font-size:14px}
+.phone.alarm{box-shadow:40px 50px 90px rgba(0,0,0,.85),0 0 60px rgba(255,59,92,.7)}
+.phone .scr{position:absolute;inset:0;padding:38px 16px 16px;display:flex;flex-direction:column;gap:10px}
+.phone .ap{display:flex;justify-content:space-between;color:#aaa;font-size:12px}
+.phone .ix{font-family:var(--plain);font-weight:700;font-size:32px;line-height:1.1}
+.phone .rt{background:#1a1a22;border-radius:12px;padding:10px}
+.phone .rb{position:relative;height:12px;background:#2a2a34;border-radius:6px;margin-top:6px;overflow:hidden}
+.phone .rb i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:#ffd23f;transition:background .3s}
+.phone .rb u{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fff;left:70%}
+.phone .nt{background:rgba(245,244,240,.96);color:#111;border-radius:14px;padding:9px 11px;font-size:12.5px;line-height:1.45;transform:translateY(-14px);opacity:0;transition:all .45s}
+.phone .nt.on{transform:none;opacity:1}
+.phone .nt b{display:block}
+.phone .nt.red b{color:#d0103a}
+@media(max-width:700px){.phone{left:50%;top:42%}.sc{height:420vh}}
+
+
+.vq{position:absolute;left:50%;top:46%;transform:translate(-50%,-44%);width:min(760px,90vw);background:rgba(10,10,12,.9);border:1px solid #2a2a30;border-radius:12px;padding:clamp(20px,3.6vw,40px);z-index:5;opacity:0;transition:all .6s}
+.vq.on{opacity:1;transform:translate(-50%,-50%)}
+.vq .lb{font-size:12px;letter-spacing:2px;color:#ffd23f;margin-bottom:6px}
+.vq .q{color:#ff4d4d;font-size:42px;line-height:1;font-weight:700}
+.vq p{margin:4px 0 14px;font-size:clamp(19px,2.3vw,26px);font-weight:700;line-height:1.6}
+.vq .who{font-size:15px;color:#d8d5cc}.vq .src{font-size:12px;color:#8d8d99;margin-top:4px}
+.tl2{list-style:none;margin:40px auto 0;padding:0;width:min(760px,92vw);text-align:left;perspective:1000px;position:relative}
+.tl2:before{content:'';position:absolute;left:92px;top:0;bottom:0;width:2px;background:linear-gradient(#ff3b5c,#3d8bff)}
+.tl2 li{display:grid;grid-template-columns:80px minmax(0,1fr);gap:28px;align-items:start;margin:0 0 26px;transform:rotateX(55deg) translateY(30px);transform-origin:top;opacity:0;transition:all .9s cubic-bezier(.2,.8,.2,1)}
+.tl2 li.in{transform:none;opacity:1}
+.tl2 .d{font-family:var(--plain);font-weight:700;font-size:15px;color:#ffd23f;text-align:right;padding-top:4px}
+.tl2 .c{position:relative;background:#111018;border:1px solid #2c2a3c;border-left:3px solid var(--col,#ff3b5c);border-radius:8px;padding:12px 16px;font-size:16px;line-height:1.6}
+.tl2 .c:before{content:'';position:absolute;left:-23px;top:12px;width:12px;height:12px;border-radius:50%;background:var(--col,#ff3b5c);box-shadow:0 0 12px var(--col,#ff3b5c)}
+.tl2 .c b{display:block;font-size:18px}.tl2 .c small{color:#8d8d99;font-size:12px}
+.vchip{position:absolute;left:50%;top:9vh;transform:translateX(-50%);background:#111;border-top:3px solid #ff4d4d;padding:6px 16px;font-weight:700;font-size:15px;white-space:nowrap;transition:opacity .4s}
+@media(max-width:700px){.tl2:before{left:62px}.tl2 li{grid-template-columns:52px minmax(0,1fr);gap:22px}.tl2 .d{font-size:12px}}
+
+@media(max-width:700px){.choices{grid-template-columns:minmax(0,1fr);gap:10px}.ch{padding:14px 16px}.ask{bottom:calc(clamp(20px,5vh,48px) + 250px);font-size:26px}.cards{grid-template-columns:minmax(0,1fr)}.gauge{width:110px}.bd{font-size:11px}.dots{grid-template-columns:repeat(31,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.rv,.slab,.pil,.vb .bar,.flip div,.cstk{transition:none}}
+</style>
+</head>
+<body>
+<section id="film" aria-label="1인칭 체험 영상">
+  <canvas id="cv"></canvas>
+  <div class="vig"></div>
+  <div class="flash" id="flash"></div>
+  <div class="hud" id="hud">
+    <div class="bd"><span id="h-date">2026.01.22</span> <span style="color:#ff3b5c">● LIVE</span><br>KOSPI <span class="n" id="h-idx">4,952.53</span>
+      <div class="gauge">비명 게이지 <span id="h-fear">10</span>%<i id="h-bar" style="width:10%"></i></div></div>
+    <div class="bd" style="text-align:right">내 자산<br><span class="n" id="h-val">10,000,000</span><br><span id="h-ret">+0.0%</span><br><span id="h-pos" style="color:#ffd23f">탑승 전</span></div>
+  </div>
+  <div id="layer"></div>
+  <div class="cap" id="cap"></div>
+  <div id="black"><div class="l1" id="b1"></div><div class="l2" id="b2"></div><div class="l3" id="b3"></div></div>
+  <div class="ctrl"><button class="cb" id="b-sound" type="button">소리 켜기</button><button class="cb" id="b-ff" type="button">빨리 감기 ≫</button><button class="cb" id="b-skip" type="button">기사로 건너뛰기 ↓</button></div>
+  <div class="tap" id="tap">화면을 누르면 소리가 켜집니다 · 다시 누르면 다음으로</div>
+  <div class="downhint" id="down">↓ 스크롤해서 2026 코스피 이야기 보기</div>
+</section>
+
+<button class="cb" id="snd" type="button" style="position:fixed;right:16px;bottom:16px;z-index:30;display:none">소리 켜기</button>
+<main class="st" id="story">
+  <div class="beat"><p class="big rv">방금 당신이 탄 레일은</p><p class="big rv d1">전부 <em class="y">실제 코스피</em>였습니다.</p><p class="small rv d2">2026년 1월 22일부터 12월 2일까지, 한국거래소 종가</p></div>
+
+  <div class="beat" id="railBeat">
+    <div class="chap rv">CHAPTER 01 · 레일</div>
+    <p class="big rv">다섯 달 만에 <em class="r">두 배</em>,<br>다시 다섯 달 만에 <em class="b">반토막</em>.</p>
+    <div class="bc3 rv d1" id="bc3" role="img" aria-label="2026년 코스피 종가를 3D로 세운 그래프: 1월 4,952에서 6월 22일 최고 9,114까지 84% 오른 뒤 11월 25일 바닥 4,697까지 48% 떨어졌다"><canvas></canvas></div>
+    <div class="bigchart rv d1" id="bc2d" style="display:none"><svg id="bc" role="img" aria-label="2026년 코스피 종가: 1월 22일 4,952.53에서 6월 22일 9,114.55까지 올랐다가 11월 25일 4,697.51까지 떨어진 뒤 12월 2일 5,348.86"></svg></div>
+    <p class="small">코스피 종가 · 빨강은 오른 5개월, 파랑은 떨어진 5개월</p>
+  </div>
+
+  <section class="sc" data-k="heat" id="scHeat"><div class="pin">
+    <canvas></canvas>
+    <div class="legend2"><b>공포 온도</b> = 정점 대비 낙폭<div class="gr"></div><div class="ends"><span>0%</span><span>−50%</span></div></div>
+    <div class="dim"></div><div class="ring"></div>
+    <svg class="ln"><line class="l1"/><path class="arc"/></svg>
+    <div class="box"><small>11월 25일 · 최고 종가 대비</small><b>−48.46<span>%</span></b><i>4,697.51 마감</i></div>
+    <div class="title"><small>정점에서 바닥까지</small><b>다섯 달</b></div>
+    <div class="tag t1"><div class="lb">최고 종가 9,114.55 · 6.22</div><div class="stm"></div><div class="dt"></div></div>
+    <div class="tag t2"><div class="lb">4,697.51 · 11.25</div><div class="stm"></div><div class="dt"></div></div>
+    <div class="fact"><div class="q">“</div>다섯 달 사이 코스피 시가총액 약 <em>3,600조 원</em>이 사라졌다. 낙폭 자체는 외환위기·금융위기 때보다 작지만, 반토막이 나는 <em>속도</em>와 시장이 느낀 충격은 역대 최고 수준이었다는 평가가 나왔다.<small>머니투데이·뉴데일리 보도 내용을 요약</small></div>
+    <div class="sub"></div>
+  </div></section>
+
+  <div class="beat">
+    <div class="chap rv">2026 KOSPI 연표</div>
+    <p class="big rv">한 해 동안<br>레일 위에서 일어난 일</p>
+    <ol class="tl2" id="tl2">
+      <li><span class="d">1.22</span><div class="c"><b>장중 사상 첫 5,000 돌파</b>4,000을 넘은 지 약 석 달 만. 4,952.53 마감<br><small>뉴시스</small></div></li>
+      <li><span class="d">2월 말</span><div class="c" style="--col:#3d8bff"><b>미국·이란 전쟁이라는 초대형 악재</b>코스피가 크게 흔들렸다가 다시 상승 궤도로<br><small>세계일보</small></div></li>
+      <li><span class="d">5월</span><div class="c"><b>7,000, 8,000 잇달아 돌파</b>5월 29일 신용거래융자 잔고 38조227억 원, 역대 최고<br><small>세계일보 · 금융투자협회 집계(네이트·파이낸셜뉴스 보도)</small></div></li>
+      <li><span class="d">6.18</span><div class="c"><b>사상 첫 9,000 돌파</b>투자자예탁금 하루 새 3조7,766억 원 늘어 128조 원 넘어<br><small>파이낸셜뉴스</small></div></li>
+      <li><span class="d">6.19</span><div class="c"><b>장중 9,385.59, 사상 최고</b>오후 들어 하락 전환, 9,052.42 마감<br><small>서울경제</small></div></li>
+      <li><span class="d">7.2</span><div class="c" style="--col:#3d8bff"><b>메타발 검은 목요일 −7.89%</b>시총 합산 비중이 50%를 넘는 삼성전자·SK하이닉스가 함께 급락<br><small>한국경제 · 연합뉴스</small></div></li>
+      <li><span class="d">10.15</span><div class="c" style="--col:#3d8bff"><b>코스피 8%대 하락, 서킷브레이커</b>삼성전자·SK하이닉스 10% 안팎 급락<br><small>전자신문</small></div></li>
+      <li><span class="d">11.20</span><div class="c" style="--col:#3d8bff"><b>검은 금요일 −5.21%, 4,869.96</b>외국인 6거래일 연속 순매도<br><small>시사저널e · 비즈니스코리아</small></div></li>
+      <li><span class="d">11.25</span><div class="c" style="--col:#3d8bff"><b>4,697.51, 최고 종가 대비 −48.46%</b>다섯 달 새 시가총액 약 3,600조 원 증발<br><small>머니투데이</small></div></li>
+      <li><span class="d">12.2</span><div class="c"><b>5,348.86, 5거래일 연속 상승</b>외국인 순매수 전환<br><small>뉴스1</small></div></li>
+    </ol>
+  </div>
+
+  <div class="beat">
+    <div class="chap rv">CHAPTER 02 · 코스피란</div>
+    <p class="big rv">코스피는 시장 전체의<br><em class="y">성적표</em>입니다.</p>
+    <p class="mid rv d1">1980년 1월 4일 유가증권시장 전체 가치를 100으로 놓고, 지금 얼마인지를 잰 숫자예요. 1월 22일 장중 5,000을 넘었다는 건, 46년 만에 시장 가치가 50배가 됐다는 뜻입니다.</p>
+    <div class="tower rv d2">
+      <div class="stk"><div class="slab"></div><p>1980년<br><b>100</b></p></div>
+      <div class="stk" id="stk50"><p>2026년 1월<br><b>5,000</b></p></div>
+    </div>
+  </div>
+
+  <section class="sc" data-k="led" id="scLed"><div class="pin">
+    <canvas></canvas>
+    <div class="dim"></div><div class="ring"></div>
+    <svg class="ln"><line class="l1"/></svg>
+    <div class="box"><small>6월 19일 · 장중 사상 최고</small><b>9,385<span>.59</span></b><i>개장 직후 +3.55%</i></div>
+    <div class="legend2 cnt" style="left:4vw;right:auto"><span style="color:#ff3b5c">■</span> 오른 종목 <b>115</b> &nbsp; <span style="color:#3d8bff">■</span> 내린 종목 <b>787</b><div class="ends" style="margin-top:4px">타일 1개 = 종목 1개 · 배치는 임의</div></div>
+    <div class="fact">코스피는 <em>시가총액이 큰 종목</em>일수록 지수에 크게 반영돼요. AI 메모리 반도체가 시가총액의 <em>3분의 1 이상</em>을 차지하자, 대형주 몇 개만 올라도 전광판은 사상 최고를 가리킬 수 있었습니다. 7월에는 삼성전자·SK하이닉스 두 종목의 시가총액 합산 비중이 <em>50%를 넘었다</em>는 보도도 나왔어요.<small>서울경제·뉴시스(파이낸셜타임스 인용)·연합뉴스 보도 기준</small></div>
+    <div class="sub"></div>
+  </div></section>
+
+  <div class="beat">
+    <div class="chap rv">CHAPTER 04 · 사이드카</div>
+    <p class="big rv">7월 2일, 시장이<br><em class="y">5분</em> 멈췄다.</p>
+    <p class="mid rv d1">선물 가격이 크게 움직이면 컴퓨터 자동 매매의 매도 주문을 5분 동안 멈춥니다. 놀이기구의 비상 감속 장치 같은 사이드카예요. 이날은 올해 코스피의 30번째 사이드카였고, 코스피는 7.89% 떨어졌습니다.</p>
+    <div class="flip rv d2"><div>5:00</div></div>
+  </div>
+
+  <section class="sc" data-k="phone" id="scPhone"><div class="pin" style="background:radial-gradient(ellipse at 40% 50%,#1b0c14,#050508 70%)">
+    <div class="phone"><div class="scr">
+      <div class="ap"><span>MY 증권 (재구성 화면)</span><span>신용 2배 계좌</span></div>
+      <div><div style="color:#aaa;font-size:12px" class="pd">6월 19일</div><div class="ix">9,052</div><div style="color:#aaa;font-size:12px">코스피</div></div>
+      <div class="rt">담보비율 <b class="rv2">200%</b><div class="rb"><i style="width:100%"></i><u></u></div><div style="display:flex;justify-content:space-between;font-size:11px;color:#888;margin-top:4px"><span>0%</span><span>140% 기준선</span><span>200%</span></div></div>
+      <div class="nt n1"><b>담보비율 안내</b>보유 주식 가치가 떨어져 담보비율이 낮아지고 있습니다.</div>
+      <div class="nt n2 red"><b>추가 담보 필요</b>담보비율이 140% 아래로 내려갔습니다. 기한 안에 채우지 않으면 반대매매됩니다.</div>
+      <div class="nt n3 red"><b>반대매매 실행</b>보유 주식이 강제로 매도되었습니다.</div>
+    </div></div>
+    <div class="box" style="left:74%;top:44%"><small>11월 9일 · 미수금 반대매매</small><b>379<span>억 원</span></b><i>하루 새 5배 넘게 급증</i></div>
+    <div class="sub"></div>
+  </div></section>
+
+  <div class="beat">
+    <div class="chap rv">CHAPTER 06 · 누가 팔고 누가 샀나</div>
+    <p class="big rv">11월 20일, 검은 금요일.</p>
+    <p class="mid rv d1">코스피가 5.21% 떨어진 날, 외국인과 기관이 팔고 개인이 샀습니다. 외국인은 이날까지 6거래일 연속 순매도였어요.</p>
+    <div class="vs rv d2">
+      <div class="vb d"><p>외국인</p><div class="bar" style="--h:113px"></div><p class="n dn">−1조1,320억</p></div>
+      <div class="vb d"><p>기관</p><div class="bar" style="--h:95px"></div><p class="n dn">−9,513억</p></div>
+      <div class="vb u"><p class="n up">+1조5,950억</p><div class="bar" style="--h:160px"></div><p>개인</p></div>
+    </div>
+  </div>
+
+  <div class="beat">
+    <div class="chap rv">CHAPTER 07 · 주가와 실적</div>
+    <p class="big rv">주가는 반토막.<br>기업 실적 전망은 <em class="r">올라갔다</em>.</p>
+    <p class="mid rv d1">6월 고점 이후 코스피가 48% 넘게 떨어지는 동안, 상장사들의 앞으로 12개월 주당순이익(EPS) 예상치는 오히려 30% 이상 높아졌습니다. 주가는 실적만이 아니라 기대와 공포, 돈의 흐름에 함께 흔들립니다.</p>
+    <div class="vs rv d2">
+      <div class="vb d"><p>코스피 (6.22 → 11.25 종가)</p><div class="bar" style="--h:160px"></div><p class="n dn">−48.46%</p></div>
+      <div class="vb u"><p class="n up">+30% 이상</p><div class="bar" style="--h:100px"></div><p>12개월 EPS 예상치</p></div>
+    </div>
+  </div>
+
+  <section class="sc" data-k="voices" id="scVoices"><div class="pin">
+    <canvas></canvas>
+    <div class="vchip">그해, 사람들은 이렇게 말했다</div>
+    <div class="fact" id="vcard"></div>
+    <div class="sub"></div>
+  </div></section>
+
+  <div class="beat">
+    <div class="chap rv">KEYWORDS</div>
+    <p class="big rv">꼭 기억할 여섯 단어</p>
+    <p class="small rv d1">카드를 누르면 뒤집혀요</p>
+    <div class="cards rv d2" id="cards"></div>
+  </div>
+
+  <div class="beat"><p class="big rv">12월 2일, 코스피 <em class="y">5,348.86</em>.</p><p class="big rv d1">롤러코스터는 지금도 운행 중입니다.</p><p class="mid rv d2">다음 갈림길에서, 당신은 타시겠습니까?</p>
+    <div class="btns rv d3" style="justify-content:center"><button class="bt y" id="again" type="button">처음부터 다시 타기</button></div></div>
+
+  <section class="src" id="sources">
+    <h3>데이터와 가정</h3>
+    <p>지수·수급은 한국거래소 자료를 인용한 2026년 언론 보도로 확인했습니다. 영상 속 투자는 코스피 추종 ETF를 가정했고 수수료·세금·이자는 뺐습니다. 레일은 실제 종가 지점을 이은 것으로 사이 구간은 생략했고, 반대매매는 담보비율 140% 기준으로 계산했습니다. 단톡방 인물과 대화는 가상입니다.</p>
+    <ul>
+      <li><a href="https://www.khan.co.kr/article/202601221648011/">경향신문, 코스피 장중 5,000 돌파·1980년 100에서 50배</a></li>
+      <li><a href="https://mobile.newsis.com/view/NISX20260122_0003486754">뉴시스, 1월 22일 4,952.53 마감</a> · <a href="https://mobile.newsis.com/view/NISX20260122_0003486880">반도체가 시가총액 3분의 1 이상(FT 인용)</a></li>
+      <li><a href="https://www.sedaily.com/article/20057883">서울경제, 6월 19일 장중 9,385.59·상승 115개 vs 하락 787개</a></li>
+      <li><a href="https://www.hankyung.com/article/2026070220016">한국경제, 7월 2일 올해 30번째 사이드카</a> · <a href="https://etoday.co.kr/news/view/2599742">이투데이, 7.89% 급락 7,648.09</a></li>
+      <li><a href="https://www.ajunews.com/view/20261111112827858">아주경제, 미수금 반대매매 379억 원·5배 급증</a></li>
+      <li><a href="https://www.sisajournal-e.com/news/articleView.html?idxno=425214">시사저널e, 11월 20일 4,869.96·투자자별 순매매</a></li>
+      <li><a href="https://www.mt.co.kr/stock/2026/11/26/2026112522334252823">머니투데이, 11월 25일 4,697.51·최고 종가 대비 −48.46%</a></li>
+      <li><a href="https://biz.newdaily.co.kr/site/data/html/2026/11/27/2026112750060.html">뉴데일리, 최고 종가 9,114.55·EPS 예상치 30% 이상 상향</a></li>
+      <li><a href="https://www.news1.kr/finance/market-exr/6373666">뉴스1, 12월 2일 5,348.86 마감</a></li>
+    </ul>
+    <h3 style="margin-top:28px">인터뷰·발언 출처</h3>
+    <ul>
+      <li><a href="https://www.khan.co.kr/article/202601221759001/amp">경향신문, 조수홍 NH투자증권 리서치센터장 (1.22)</a></li>
+      <li><a href="https://mobile.newsis.com/view/NISX20260127_0003492297">뉴시스, 한국거래소 5,000 돌파 평가 (1.27)</a></li>
+      <li><a href="https://v.daum.net/v/20260618153016500">연합뉴스, 9,000 돌파 날 개인투자자 인터뷰 (6.18)</a></li>
+      <li><a href="https://www.ytn.co.kr/_ln/0102_202606191921222093">YTN, 정철진 경제평론가 (6.19)</a> · <a href="https://news.nate.com/view/20260620n04030">신용융자 잔고·투자자예탁금 (6.20)</a></li>
+      <li><a href="https://news.nate.com/view/20260702n39614">아주경제, 최현재 유안타증권 리서치센터장 (7.2)</a> · <a href="https://m.news.nate.com/view/20260702n28455">연합뉴스, 두 종목 시총 비중 50% 이상 (7.2)</a></li>
+      <li><a href="https://www.etnews.com/20261015000337">전자신문, 10월 15일 폭락장 개인투자자 인터뷰</a></li>
+      <li><a href="https://www.newspim.com/news/view/20261123000684">뉴스핌, 11월 23일 개인투자자 인터뷰</a> · <a href="https://www.fnnews.com/news/202611231626427138">파이낸셜뉴스, 온라인 커뮤니티 반응</a></li>
+      <li><a href="https://www.segye.com/newsView/20261203515550">세계일보 [기자가만난세상] ‘개미’의 2026년 (12.3)</a></li>
+    </ul>
+  </section>
+  <footer>KOSPI LAND · 디지털종합설계 기말 프로젝트 · [제작자 이름] · 학습용 콘텐츠이며 투자 권유가 아닙니다.</footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const won = (n) => Math.round(n).toLocaleString('ko-KR') + '원';
+const f2 = (v) => v.toLocaleString('ko-KR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc = (s) => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ── 실제 2026 코스피 종가 ── */
+const WP = [
+  {d:'2026.01.22', v:4952.53, x:30}, {d:'2026.06.19', v:9052.42, x:480}, {d:'2026.06.22', v:9114.55, x:510},
+  {d:'2026.07.02', v:7648.09, x:560}, {d:'2026.11.20', v:4869.96, x:900}, {d:'2026.11.25', v:4697.51, x:930},
+  {d:'2026.12.02', v:5348.86, x:970}
+];
+const RIDES = [{label:'1월 22일 → 6월 19일', legs:[[0,1]]},{label:'6월 19일 → 7월 2일', legs:[[1,2],[2,3]]},{label:'7월 2일 → 11월 20일', legs:[[3,4]]},{label:'11월 20일 → 12월 2일', legs:[[4,5],[5,6]]}];
+const IC = {
+  up:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 18l6-6 4 4 6-8"/><path d="M15 8h5v5"/></svg>',
+  out:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  exit:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 4H5v16h4"/><path d="M14 8l4 4-4 4"/><path d="M18 12H9"/></svg>',
+  lev:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>',
+  hold:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>'
+};
+const ICON = {buy:IC.up, skip:IC.out, sell:IC.exit, lev:IC.lev, hold:IC.hold};
+const S = [
+ {voice:{lb:'그해 1월, 증권가의 목소리', q:'원화 안정화가 외국인 수급 및 코스피 추가 상승의 키', who:'조수홍 NH투자증권 리서치센터장', src:'경향신문 · 2026.1.22'},wp:0, fear:30, date:'2026년 1월 22일', place:'2026년 1월 22일, 출근길 지하철.', big:'통장에 1,000만 원이 있다.', small:'2년 차 직장인 · 코스피 사상 첫 5,000 돌파 · 1년 만에 두 배',
+  push:'[속보] 코스피 장중 사상 첫 5,000 돌파',
+  caps:['오전 9시 1분. 증권 앱 알림이 울린다.','1년 전 2,500이던 코스피가 5,000을 넘었다.','눈앞에 롤러코스터 탑승구가 있다.'],
+  chat:[['민지','코스피 5천 넘었대!!'],['준호','나 벌써 30% 벌었음 ㅋㅋ'],['나','(지금이라도 타야 하나?)']],
+  out:[['탑승한다','코스피 ETF에 1,000만 원 전부','buy'],['줄 밖에서 구경한다','두 배나 올랐는데, 거품 같아','skip']],
+  after:{buy:'4,952.53에 올라탔다. 레일은 6월까지 거침없이 올라갔다.', skip:'타지 않았다. 레일은 내 돈 없이 6월까지 올라갔다.'}},
+ {voice:{lb:'9,000 돌파 날, 실제 개인투자자', q:'여름부터는 투자에 한층 더 신중을 기하려 한다', who:'SK하이닉스 레버리지에 투자한 40대 직장인 D씨', src:'연합뉴스 · 2026.6.18'},wp:1, fear:70, date:'2026년 6월 19일', place:'2026년 6월 19일, 오전 9시 30분.', big:'코스피 9,385.59.', small:'사상 최고치 · 1만피 기대 · 반도체 대형주 쏠림',
+  push:'[속보] 코스피 장중 9,385… 사상 최고',
+  caps:['장 초반 9,385.59. 사상 최고 높이다.','그런데 점심 무렵, 레일이 덜컹인다.','8,800선까지 밀렸다가 9,052로 마감했다.'],
+  chat:[['엄마','옆집 아들은 주식으로 차 샀대'],['준호','1만피 간다 ㅋㅋ 나 신용까지 땡김'],['나','(…)']],
+  in:[['앞자리로 옮겨 2배속','빚(신용융자)까지 내서 더 산다','lev'],['안전바 풀고 내린다','전부 판다. 이 정도면 충분해','sell']],
+  out:[['지금이라도 올라탄다','늦었지만 산다. 나만 못 벌 순 없다','buy'],['계속 구경한다','너무 많이 올랐다','skip']],
+  after:{lev:'빚을 내 두 배로 탔다. 이날 개인은 2조5,000억 원 넘게 샀고, 외국인과 기관은 팔았다.', sell:'9,052.42에 내렸다. 사흘 뒤 9,114.55가 올해 가장 높은 종가로 남는다.', buy:'9,052.42에 올라탔다. 이날 개인은 2조5,000억 원 넘게 샀다.', skip:'구경만 했다. 사흘 뒤 코스피는 역대 최고 종가 9,114.55를 찍는다.'}},
+ {voice:{lb:'검은 목요일, 리서치센터장', q:'반도체주가 급락한 가장 큰 이유는 이미 많이 올랐기 때문', who:'최현재 유안타증권 리서치센터장', src:'아주경제 · 2026.7.2'},wp:3, fear:88, date:'2026년 7월 2일', place:'2026년 7월 2일, 검은 목요일.', big:'하루 만에 655포인트가 사라졌다.', small:'메타발 AI 과잉 투자 우려 · 매도 사이드카 · 코스피 −7.89%',
+  push:'코스피 7.89% 폭락… 매도 사이드카 발동',
+  caps:['미국 메타에서 시작된 AI 과잉 투자 우려.','SK하이닉스 −14.57%, 삼성전자 −9.06%.','시장이 5분 동안 멈췄다. 사이드카다.'],
+  chat:[['민지','사이드카가 뭐야?? 무서워'],['준호','…일단 존버'],['나','(눈을 못 뜨겠다)']],
+  in:[['내린다','손절. 더 떨어지기 전에','sell'],['안전바 꽉 잡고 버틴다','반도체 실적은 좋다잖아','hold']],
+  out:[['떨어질 때 올라탄다','저가 매수. 지금이 기회다','buy'],['계속 구경한다','아직 바닥이 아닐 수도','skip']],
+  after:{sell:'7,648.09에 내렸다. 레일은 10월부터 다시 무너졌다.', hold:'버텼다. 8월까지 7,000선 안팎. 하지만 10월부터 다시 무너졌다.', buy:'7,648.09에 올라탔다. 하지만 10월부터 레일이 다시 무너졌다.', skip:'지켜봤다. 레일은 10월부터 다시 무너졌다.'}},
+ {voice:{lb:'검은 금요일 사흘 뒤, 실제 개인투자자', q:'이럴 거면 일을 왜 하나 싶을 정도', who:'직장인 류진현(28) 씨 · 계좌 수익률 −43%', src:'뉴스핌 · 2026.11.23'},wp:4, fear:95, date:'2026년 11월 20일', place:'2026년 11월 20일, 검은 금요일.', big:'10개월 전 높이로 떨어졌다.', small:'앤트로픽 상장 뒤 AI 반도체 자금 이탈 · 외국인 6거래일 연속 순매도 · 코스피 −5.21%',
+  push:'검은 금요일… 코스피 5.21% 급락, 4,869',
+  caps:['AI 반도체에서 돈이 빠져나간다.','외국인은 6거래일 연속, 5조 원 넘게 팔았다.','개인은 이날만 1조6,000억 원 가까이 샀다.'],
+  chat:[['민지','반대매매가 뭔데?'],['준호','나 반대매매 당함…'],['나','(나는 어떻게 하지)']],
+  in:[['내린다','손절. 더는 못 버티겠다','sell'],['끝까지 버틴다','지금 팔면 손실 확정','hold']],
+  out:[['바닥에서 올라탄다','반토막이면 바닥이다','buy'],['계속 구경한다','떨어지는 칼날은 잡지 않는다','skip']],
+  after:{sell:'4,869.96에 내렸다. 닷새 뒤 4,697.51이 바닥이 됐다.', hold:'버텼다. 닷새 뒤 4,697.51까지 내려갔다가 다시 올랐다.', buy:'4,869.96에 올라탔다. 닷새 뒤 4,697.51까지 더 내려갔다가 다시 올랐다.', skip:'지켜봤다. 다섯 달 새 시가총액 약 3,600조 원이 사라졌다.'}}
+];
+
+/* ── 상태 ── */
+const st = {cash:1e7, units:0, debt:0, picks:[], liq:null};
+const inv = () => st.units > 0, lev = () => st.debt > 0;
+const has = (k) => st.picks.some((a,i)=>i+':'+a===k);
+function trade(i,a){
+  const p = WP[S[i].wp].v;
+  if(a==='buy'){ st.units += st.cash/p; st.cash = 0; }
+  if(a==='sell'){ st.cash += st.units*p - st.debt; st.units = 0; st.debt = 0; }
+  if(a==='lev'){ const eq = st.cash + st.units*p - st.debt; st.debt += eq; st.units += (eq+st.cash)/p; st.cash = 0; }
+  st.picks[i] = a;
+}
+function ending(){
+  if(st.liq) return ['강제 하차형 (빚투)','2배속 앞자리는 낙하도 두 배였어요. 내가 내리기도 전에 안전요원(증권사)이 먼저 내리게 했습니다.'];
+  if(has('1:lev')) return ['앞자리 질주형 (빚투)','빚을 내 2배속으로 탔어요. 강제 하차 직전에 스스로 내린 건 그나마 다행이었습니다.'];
+  if(!st.picks.some(a=>a==='buy'||a==='lev')) return ['끝까지 구경형','한 번도 타지 않았어요. 잃지 않았지만, 정상의 풍경도 보지 못했죠.'];
+  if(has('1:sell')) return ['정상에서 내린 형','모두가 1만을 외칠 때 내렸어요. 그곳이 정상이었다는 건 지나고 나서야 알 수 있었습니다.'];
+  if(has('1:buy')) return ['막차 탑승형','모두가 탈 때 올라탔어요. 정상 근처에서 탄 사람이 가장 크게 흔들렸습니다.'];
+  if(has('2:buy')||has('3:buy')) return ['낙하 중 탑승형','모두가 비명을 지를 때 올라탔어요. 바닥은 생각보다 더 아래에 있을 수도 있었습니다.'];
+  if(has('2:sell')||has('3:sell')) return ['비명 하차형','가장 무서울 때 내렸어요. 많은 개인 투자자가 바로 그 순간을 견디지 못합니다.'];
+  return ['강철 멘탈 존버형','정상의 환호도, 낙하의 공포도 버텼어요. 한 바퀴를 돌아 출발점 근처로 돌아왔습니다.'];
+}
+
+/* ── 레일 (1칸 = 1m, 높이 ∝ 지수) ── */
+const HY = (v) => (v-4000)*0.012 + 3;
+const T = [], STA = [];
+function seg(v,wx){ const p = T[T.length-1], n = T.length; const s = {v, wx, y:HY(v), x:p ? p.x + Math.sin(n/22)*0.09 : 0, mark:null}; if(p && Math.floor(p.v/1000)!==Math.floor(v/1000)) s.mark = Math.max(Math.floor(p.v/1000),Math.floor(v/1000))*1000; T.push(s); }
+function flat(n){ const p = T[T.length-1]; for(let k=0;k<n;k++) seg(p.v,p.wx); }
+seg(WP[0].v, WP[0].x); flat(10); STA.push(5);
+RIDES.forEach(r=>{ r.legs.forEach(([a,b])=>{ const f=WP[a], t=WP[b], up=t.v>f.v; const n=Math.max(14,Math.round(Math.abs(t.v-f.v)*(up?0.03:0.018))); for(let k=1;k<=n;k++) seg(f.v+(t.v-f.v)*k/n, f.x+(t.x-f.x)*k/n); flat(up?5:8); }); flat(12); STA.push(T.length-14); });
+flat(40);
+const segAt = (i) => T[Math.max(0,Math.min(T.length-1,i))];
+const lerpAt = (z,k) => { const i=Math.floor(z), f=z-i; return segAt(i)[k]*(1-f)+segAt(i+1)[k]*f; };
+
+/* ── 픽셀 화면 ── */
+const cv = $('cv'), g = cv.getContext('2d');
+let W = 320, H = 180;
+function size(){ const r = $('film').getBoundingClientRect(); W = r.width < 700 ? 180 : 320; H = Math.max(120, Math.round(W*r.height/r.width)); cv.width=W; cv.height=H; g.imageSmoothingEnabled=false; }
+addEventListener('resize', size); size();
+const R = (c,x,y,w,h) => { g.fillStyle=c; g.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h))); };
+function L(c,x0,y0,x1,y1,w){ g.strokeStyle=c; g.lineWidth=w; g.beginPath(); g.moveTo(x0,y0); g.lineTo(x1,y1); g.stroke(); }
+const town = Array.from({length:40},(_,k)=>({x:k*12, w:9+(k*7)%5, h:5+((k*13)%6)*4}));
+function sky(cy, camX){
+  const band = ['#1d2b53','#3b2a6b','#7e2553','#c2366b','#ff77a8','#ffa300'];
+  for(let k=0;k<band.length;k++) R(band[k],0,cy*k/band.length,W,cy/band.length+1);
+  R('#ffec27',W*0.72-camX*2,cy-16,12,12);
+  const fx = W*0.18 - camX*3, fr = 18;
+  for(let a=0;a<12;a++){ const t=a/12*Math.PI*2; L('#5f2a6b',fx,cy-fr-2,fx+Math.cos(t)*fr,cy-fr-2+Math.sin(t)*fr,1); }
+  town.forEach(b=>{ const x = ((b.x - camX*6) % (W+40) + W+40) % (W+40) - 20; R('#29174a',x,cy-b.h,b.w,b.h); for(let yy=cy-b.h+2;yy<cy-2;yy+=4) R('#ffec27',x+2,yy,1,1); });
+}
+function ground(cy){ const gb=['#1e5b3a','#1f6b40','#227a46','#26894c'], gh=Math.max(0,H-cy); for(let k=0;k<gb.length;k++) R(gb[k],0,cy+gh*k/gb.length,W,gh/gb.length+1); }
+const cam = {z:STA[0], speed:0, shake:0, ride:null};
+function drawFP(t){
+  const z0 = cam.z, camY = lerpAt(z0,'y')+1.7, camX = lerpAt(z0,'x'), slope = (lerpAt(z0+3,'y')-lerpAt(z0,'y'))/3;
+  const sh = cam.shake ? (Math.random()*2-1)*cam.shake : 0, riding = !!cam.ride;
+  const cx = W/2 + sh, cy = H*0.44 + Math.max(-0.75,Math.min(1.1,slope))*H*0.3 + sh, F = Math.max(W*0.75, H*0.55);
+  sky(cy, camX); ground(cy);
+  const pts = []; let clip = H; const maxD = riding ? 90 : 20;
+  for(let d=1; d<maxD; d++){
+    const i = Math.floor(z0)+d; if(i>=T.length) break;
+    const dz = i - z0; if(dz < 0.4) continue;
+    const s = F/dz, sg = T[i];
+    const p = {i, s, sx:cx+(sg.x-camX)*s, sy:cy-(sg.y-camY)*s, hw:0.62*s, gy:Math.min(H+4, cy+camY*s), mark:sg.mark};
+    p.vis = p.sy < clip; if(p.vis) clip = p.sy; pts.push(p);
+  }
+  for(let k=pts.length-1;k>=1;k--){
+    const a = pts[k], b = pts[k-1];
+    if(a.i%3===0 && a.gy > a.sy+1){ const w=Math.max(1,a.s*0.07); R('#b3123f',a.sx-a.hw-w/2,a.sy,w,a.gy-a.sy); R('#b3123f',a.sx+a.hw-w/2,a.sy,w,a.gy-a.sy); if(a.i%6===0) R('#7e1540',a.sx-a.hw,a.sy+(a.gy-a.sy)*0.5,a.hw*2,Math.max(1,a.s*0.04)); }
+    if(!a.vis) continue;
+    R('#8a4b2a',a.sx-a.hw*1.15,a.sy,a.hw*2.3,Math.max(1,a.s*0.09));
+    L('#e6e6ee',a.sx-a.hw,a.sy,b.sx-b.hw,b.sy,Math.max(1,a.s*0.07)); L('#e6e6ee',a.sx+a.hw,a.sy,b.sx+b.hw,b.sy,Math.max(1,a.s*0.07));
+    if(a.mark && a.s>5){ const bx=a.sx+a.hw*2.4, bw=a.s*1.5, bh=a.s*0.62;
+      R('#5f574f',bx+bw/2-1,a.sy-bh,Math.max(1,a.s*0.05),bh+(a.gy-a.sy)); R('#000',bx-1,a.sy-bh*2-1,bw+2,bh+2); R('#ffec27',bx,a.sy-bh*2,bw,bh);
+      if(bh>6){ g.fillStyle='#000'; g.font=Math.round(bh*0.75)+'px monospace'; g.textAlign='center'; g.fillText(a.mark.toLocaleString('ko-KR'),bx+bw/2,a.sy-bh*1.22); } }
+  }
+  if(!riding && pts.length){ const f = pts[pts.length-1]; if(f.vis){ R('#000',f.sx-6,f.sy-16,12,11); R('#ffec27',f.sx-5,f.sy-15,10,9); g.fillStyle='#000'; g.font='8px monospace'; g.textAlign='center'; g.fillText('?',f.sx,f.sy-8); } }
+  if(cam.speed>18){ for(let k=0;k<10;k++){ const y=Math.random()*H, x=Math.random()<.5?Math.random()*W*0.18:W-Math.random()*W*0.18; R('rgba(255,241,232,.6)',x,y,4+Math.random()*12,1); } }
+  const ch = Math.round(H*0.12), by = H-ch, cc = lev() ? '#ffa300' : '#ff004d';
+  R(cc,W*0.12,by,W*0.76,ch); R('#ffec27',W*0.12,by+4,W*0.76,2); R('#000',W*0.12,by,W*0.76,1);
+  R('#c2c3c7',W*0.24,by-7,W*0.52,4);
+  const hb = cam.speed>18 ? Math.sin(t/40)*1.5 : 0;
+  R('#ffccaa',W*0.28,by-10+hb,10,8); R('#ffccaa',W*0.72-10,by-10-hb,10,8);
+  if(lev()){ R('#000',W*0.88-28,by+6,24,13); g.fillStyle='#ffec27'; g.font='10px monospace'; g.textAlign='left'; g.fillText('2X',W*0.88-24,by+16); }
+}
+function drawSide(t){
+  const gy = H*0.78; sky(gy, 0); ground(gy);
+  const X = (x)=>W*0.06+x*W*0.00088, Y=(v)=>gy-6-(v-4000)/5500*gy*0.72;
+  const zEnd = Math.min(Math.floor(cam.z), T.length-1);
+  g.strokeStyle = '#e6e6ee'; g.lineWidth = 2; g.beginPath();
+  for(let i=0;i<=zEnd;i+=2){ const x=X(T[i].wx), y=Y(T[i].v); if(i===0) g.moveTo(x,y); else g.lineTo(x,y); if(i%6===0) R('#b3123f',x,y+2,1,gy-y); }
+  g.stroke();
+  const cx = X(lerpAt(cam.z,'wx')), cy = Y(lerpAt(cam.z,'v'));
+  R('#ff004d',cx-5,cy-6,10,5); R('#fff1e8',cx-4,cy-2,2,2); R('#fff1e8',cx+2,cy-2,2,2);
+  const bob = Math.sin(t/220)>0 ? 0 : 1, px = W*0.08, py = H*0.95;
+  R('#ffccaa',px,py-16+bob,5,5); R(st.liq?'#ff004d':'#ffec27',px-1,py-11+bob,7,7); R('#1d2b53',px,py-4,2,4); R('#1d2b53',px+3,py-4,2,4);
+}
+
+
+/* ── 사운드 엔진: 8비트 칩튠 BGM + 효과음 (Web Audio로 직접 합성, 외부 음원 없음) ── */
+const AU = (() => {
+  let ctx = null, out, mus, fx, nb, windG, windF, on = false, mode = 'intro', step = 0, nextT = 0;
+  const N = (m) => 440*Math.pow(2,(m-69)/12);
+  const M = {
+    intro:{bpm:66, bass:[45,0,0,0,0,0,0,0,43,0,0,0,0,0,0,0], lead:[], drum:'................'},
+    idle:{bpm:96, bass:[45,0,52,0,45,0,52,0,41,0,48,0,43,0,50,0], lead:[69,72,76,72,69,72,76,79,65,69,72,69,67,71,74,71], drum:'k...h...k...h...'},
+    climb:{bpm:108, bass:[45,45,45,45,45,45,45,45,46,46,46,46,47,47,47,47], lead:[81,0,0,0,81,0,0,0,82,0,0,0,83,0,0,0], drum:'k.h.k.h.k.h.k.hh'},
+    drop:{bpm:152, bass:[45,57,45,57,43,55,43,55,41,53,41,53,40,52,40,52], lead:[76,79,81,84,81,79,76,72,74,77,79,82,79,77,74,71], drum:'k.hsk.hsk.hsk.ss'},
+    end:{bpm:84, bass:[45,0,0,0,48,0,0,0,41,0,0,0,43,0,0,0], lead:[69,0,72,0,76,0,0,0,72,0,69,0,71,0,0,0], drum:'................'},
+    story:{bpm:62, pad:[[57,60,64],[53,57,60],[55,59,62],[52,55,59]], bell:[81,0,0,0,0,0,0,0,76,0,0,0,0,0,0,0], drum:'................'}
+  };
+  function init(){
+    ctx = new (window.AudioContext||window.webkitAudioContext)();
+    const comp = ctx.createDynamicsCompressor(); out = ctx.createGain(); out.gain.value = .8; out.connect(comp).connect(ctx.destination);
+    mus = ctx.createGain(); mus.gain.value = .26; mus.connect(out); fx = ctx.createGain(); fx.gain.value = .55; fx.connect(out);
+    nb = ctx.createBuffer(1, ctx.sampleRate*2, ctx.sampleRate); const c = nb.getChannelData(0); for(let i=0;i<c.length;i++) c[i] = Math.random()*2-1;
+    const src = ctx.createBufferSource(); src.buffer = nb; src.loop = true; windF = ctx.createBiquadFilter(); windF.type = 'lowpass'; windF.frequency.value = 500; windG = ctx.createGain(); windG.gain.value = 0;
+    src.connect(windF).connect(windG).connect(fx); src.start();
+    setInterval(sched, 25);
+  }
+  function osc(type,f,t,d,g,dest,to){ const o = ctx.createOscillator(), a = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f,t); if(to) o.frequency.exponentialRampToValueAtTime(to,t+d); a.gain.setValueAtTime(.0001,t); a.gain.exponentialRampToValueAtTime(g,t+.01); a.gain.exponentialRampToValueAtTime(.0001,t+d); o.connect(a).connect(dest||fx); o.start(t); o.stop(t+d+.05); }
+  function noise(t,d,g,freq,type,dest){ const sr = ctx.createBufferSource(); sr.buffer = nb; const f = ctx.createBiquadFilter(); f.type = type||'highpass'; f.frequency.value = freq||6000; const a = ctx.createGain(); a.gain.setValueAtTime(g,t); a.gain.exponentialRampToValueAtTime(.0001,t+d); sr.connect(f).connect(a).connect(dest||fx); sr.start(t, Math.random()); sr.stop(t+d+.05); }
+  function pad(f,t,d){ const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900; const a = ctx.createGain(); a.gain.setValueAtTime(.0001,t); a.gain.linearRampToValueAtTime(.045,t+1.5); a.gain.linearRampToValueAtTime(.0001,t+d); lp.connect(a).connect(mus);
+    [-6,6].forEach(dt => { const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = dt; o.connect(lp); o.start(t); o.stop(t+d+.1); }); }
+  function sched(){
+    if(!on) return; const P = M[mode], spb = 60/P.bpm/4; if(nextT < ctx.currentTime) nextT = ctx.currentTime + .05;
+    while(nextT < ctx.currentTime + .12){
+      const i = step%16, t = nextT;
+      if(P.bass && P.bass[i]) osc('triangle', N(P.bass[i]), t, spb*1.8, .2, mus);
+      if(P.lead && P.lead[i]) osc('square', N(P.lead[i]), t, spb*.9, .05, mus);
+      const d = P.drum[i]; if(d==='k') osc('sine',150,t,.18,.45,mus,40); if(d==='h') noise(t,.04,.1,7000,'highpass',mus); if(d==='s') noise(t,.12,.2,1800,'bandpass',mus);
+      if(P.pad && i===0) P.pad[Math.floor(step/16)%P.pad.length].forEach(n => pad(N(n-12), t, spb*16));
+      if(P.bell && P.bell[i]) osc('sine', N(P.bell[i]), t, 1.8, .04, mus);
+      step++; nextT += spb;
+    }
+  }
+  const SFX = {
+    type:t=>osc('square',1800,t,.02,.025), ding:t=>{osc('sine',1320,t,.35,.14); osc('sine',1760,t+.09,.4,.11);},
+    pop:t=>osc('sine',600,t,.12,.11,null,900), whoosh:t=>noise(t,.5,.22,900,'bandpass'),
+    select:t=>{osc('square',660,t,.08,.07); osc('square',990,t+.08,.12,.07);},
+    clunk:t=>{osc('square',90,t,.15,.22); noise(t,.08,.2,400,'lowpass');}, clack:t=>{noise(t,.03,.16,2500,'bandpass'); osc('square',70,t,.03,.07);},
+    rush:t=>{osc('sawtooth',500,t,1.4,.04,null,1600); noise(t,1.4,.18,1200,'bandpass');},
+    up:t=>{osc('square',880,t,.1,.06); osc('square',1320,t+.1,.15,.06);}, down:t=>osc('triangle',300,t,.3,.14,null,110),
+    alarm:t=>{for(let k=0;k<4;k++){ osc('sawtooth',880,t+k*.3,.15,.07); osc('sawtooth',660,t+k*.3+.15,.15,.07); }},
+    brake:t=>noise(t,.9,.18,3000,'highpass'), fanfare:t=>[69,73,76,81].forEach((n,k)=>osc('square',N(n),t+k*.12,.3,.06)),
+    tick:t=>osc('sine',2200,t,.05,.035), ping:t=>osc('sine',1568,t,.8,.08), buzz:t=>{for(let k=0;k<3;k++) osc('square',140,t+k*.12,.08,.09);},
+    hit:t=>{osc('sine',90,t,.4,.28,null,40); noise(t,.2,.14,500,'lowpass');}, sweep:t=>osc('sine',300,t,1.2,.05,null,2400)
+  };
+  return {
+    get on(){ return on; },
+    enable(){ if(!ctx) init(); ctx.resume(); on = true; },
+    disable(){ on = false; if(ctx){ windG.gain.value = 0; ctx.suspend(); } },
+    sfx(n){ if(on && ctx && SFX[n]) SFX[n](ctx.currentTime + .01); },
+    tone(f,d,type){ if(on && ctx) osc(type||'square', f, ctx.currentTime, d, .05); },
+    mode(m){ if(m !== mode){ mode = m; step = 0; } },
+    wind(v){ if(on && ctx){ windG.gain.setTargetAtTime(v, ctx.currentTime, .1); windF.frequency.setTargetAtTime(400+v*4000, ctx.currentTime, .1); } }
+  };
+})();
+let filmDone = false, userOff = false, endShown = false, lastClack = 0;
+function sndLabel(){ const t = AU.on ? '소리 끄기' : '소리 켜기'; $('b-sound').textContent = t; $('snd').textContent = t; }
+function toggleSound(){ if(AU.on){ AU.disable(); userOff = true; } else { AU.enable(); userOff = false; } sndLabel(); }
+$('b-sound').onclick = toggleSound; $('snd').onclick = toggleSound;
+$('film').addEventListener('pointerdown', (e) => { if(!AU.on && !userOff && !e.target.closest('button')){ AU.enable(); sndLabel(); $('tap').textContent = '화면을 누르면 다음으로 넘어가요'; } });
+function audioTick(t, r, down){
+  const sy = $('story').getBoundingClientRect().top;
+  let m;
+  if(filmDone && sy < innerHeight*0.6) m = 'story';
+  else if(r) m = down ? 'drop' : 'climb';
+  else if(filmDone) m = 'end';
+  else if(!$('black').classList.contains('off')) m = 'intro';
+  else m = 'idle';
+  AU.mode(m);
+  AU.wind(r && inv() ? Math.min(.3, cam.speed/130) : 0);
+  if(r && inv() && !down && cam.speed > 2 && t - lastClack > 170){ AU.sfx('clack'); lastClack = t; }
+  if(r){ if(down && cam.speed > 22 && !r.rushed){ r.rushed = true; AU.sfx('rush'); } if(!down) r.rushed = false; }
+}
+
+/* ── 영상 연출 도구 ── */
+let skipFn = null;
+const sleep = (ms) => new Promise(res => { const id = setTimeout(done, ms); function done(){ clearTimeout(id); skipFn = null; res(); } skipFn = done; });
+$('film').addEventListener('click', (e) => { if(e.target.closest('button')) return; if(skipFn) skipFn(); });
+$('b-ff').onclick = () => { if(cam.ride) cam.ride.ff = true; else if(skipFn) skipFn(); };
+async function typeLine(el, text){ el.innerHTML = '<span></span><span class="cur"></span>'; const sp = el.firstChild; for(const ch of text){ sp.textContent += ch; AU.sfx('type'); await new Promise(r=>setTimeout(r, 70)); } }
+async function blackCard(s, first){
+  const bl = $('black'); bl.classList.remove('off'); $('b2').className='l2'; $('b3').className='l3'; $('b2').textContent=''; $('b3').textContent='';
+  await sleep(first ? 900 : 400);
+  await typeLine($('b1'), s.date); await sleep(900);
+  $('b1').innerHTML = esc(s.place) + '<span class="cur"></span>';
+  $('b2').textContent = s.big; $('b2').classList.add('show'); await sleep(1500);
+  $('b3').textContent = s.small; $('b3').classList.add('show'); await sleep(2600);
+  bl.classList.add('off'); $('cv').classList.add('on'); $('hud').classList.add('on'); await sleep(900);
+}
+async function caption(text, ms){ const c = $('cap'); c.textContent = text; c.classList.add('on'); await sleep(ms || 1700 + text.length*55); c.classList.remove('on'); await sleep(250); }
+async function pushNote(s){ const el = document.createElement('div'); el.className='push'; el.innerHTML = `<small><span>증권 앱</span><span>지금</span></small><b>${esc(s.push)}</b>`; $('layer').appendChild(el); requestAnimationFrame(()=>el.classList.add('on')); AU.sfx('ding'); await sleep(2600); el.classList.remove('on'); await sleep(400); el.remove(); }
+async function voice(s){
+  const v = s.voice; if(!v) return;
+  const el = document.createElement('div'); el.className = 'vq';
+  el.innerHTML = `<div class="lb">${esc(v.lb)}</div><div class="q">“</div><p>${esc(v.q)}</p><div class="who">— ${esc(v.who)}</div><div class="src">${esc(v.src)} 보도 인용</div>`;
+  $('layer').appendChild(el); requestAnimationFrame(()=>el.classList.add('on')); AU.sfx('whoosh');
+  await sleep(2600 + v.q.length*70); el.classList.remove('on'); await sleep(500); el.remove();
+}
+async function chat(s){
+  const box = document.createElement('div'); box.className='msgs'; $('layer').appendChild(box);
+  for(const [w,t] of s.chat){ const m = document.createElement('div'); m.className = 'msg' + (w==='나'?' me':''); m.innerHTML = w==='나' ? esc(t) : `<span class="av">${esc(w[0])}</span><span><b>${esc(w)}</b><br>${esc(t)}</span>`; box.appendChild(m); AU.sfx('pop'); await sleep(1300); }
+  await sleep(900); box.remove();
+}
+function choose(i){
+  return new Promise(res => {
+    const s = S[i], opts = (inv() && s.in) ? s.in : s.out;
+    const ask = document.createElement('div'); ask.className='ask'; ask.innerHTML = '<small>너라면</small>어떻게 할래?';
+    const box = document.createElement('div'); box.className='choices';
+    box.innerHTML = opts.map(([t,sub,a],j)=>`<button type="button" class="ch ${j?'b':'a'}" data-a="${a}"><span class="k">CHOICE 0${j+1}</span><span class="t">${ICON[a]}${esc(t)}</span><span class="s">${esc(sub)}</span></button>`).join('');
+    $('layer').append(ask, box); $('tap').style.opacity = 0;
+    box.querySelectorAll('.ch').forEach(b => b.onclick = () => { AU.sfx('select'); trade(i, b.dataset.a); ask.remove(); box.remove(); $('tap').style.opacity = 1; res(b.dataset.a); });
+  });
+}
+function ride(i){
+  return new Promise(res => {
+    const end = STA[i+1], marks = new Set();
+    AU.sfx('clunk'); cam.ride = {end, ff:false, label:RIDES[i].label, i, done:() => { cam.ride = null; res(); }, marks};
+  });
+}
+function checkLiq(v){
+  if(lev() && inv()){ const lp = 1.4*st.debt/st.units;
+    if(v <= lp){ st.cash = st.units*lp - st.debt; st.units = 0; st.debt = 0; st.liq = lp;
+      $('flash').classList.add('on'); setTimeout(()=>$('flash').classList.remove('on'),900); AU.sfx('alarm');
+      const c = $('cap'); c.textContent = '코스피 ' + Math.round(lp).toLocaleString('ko-KR') + ' 붕괴. 증권사가 내 주식을 강제로 팔았다 — 반대매매'; c.classList.add('on'); setTimeout(()=>c.classList.remove('on'), 3200); } }
+}
+
+/* ── 영상 본편 ── */
+async function film(){
+  document.documentElement.classList.add('lock'); scrollTo(0,0);
+  for(let i=0;i<4;i++){
+    const s = S[i];
+    if(i>0){ $('cv').classList.remove('on'); $('hud').classList.remove('on'); }
+    await blackCard(s, i===0);
+    await pushNote(s);
+    for(const c of s.caps) await caption(c);
+    await chat(s);
+    await voice(s);
+    const a = await choose(i);
+    await caption(a==='buy'||a==='lev'||a==='hold' ? (a==='lev' ? '앞자리로 옮겼다. 출발!' : '안전바를 꽉 잡는다. 출발!') : '나는 땅에서 레일을 올려다본다.', 1400);
+    await ride(i);
+    await caption(s.after[a], 2600 + s.after[a].length*40);
+  }
+  $('cv').classList.remove('on'); $('hud').classList.remove('on');
+  await blackCard({date:'2026년 12월 2일', place:'2026년 12월 2일, 종착역.', big:'롤러코스터가 멈췄다.', small:'코스피 5,348.86 · 5거래일 연속 상승 · 외국인 순매수'}, false);
+  showEnd();
+}
+function showEnd(){
+  const [type,line] = ending(), v = st.cash + st.units*5348.86 - st.debt, ret = (v/1e7-1)*100;
+  const el = document.createElement('div'); el.className='end';
+  el.innerHTML = `<div class="endc"><div style="font-family:DotGothic16,monospace;color:#ffd23f;letter-spacing:2px;font-size:13px">KOSPI LAND · 탑승 기념사진</div><h2>당신은<br>${esc(type)}</h2><p style="margin:0 0 12px;color:#d9d6cc">${esc(line)}</p>
+    <div class="row"><b>나의 선택</b><span class="${ret>=0?'up':'dn'}">${won(v)} (${ret>=0?'+':''}${ret.toFixed(1)}%)</span></div>
+    <div class="row"><span>1월 22일에 타서 끝까지</span><span>${won(1e7*5348.86/4952.53)}</span></div>
+    <div class="row"><span>6월 19일에 타서 끝까지</span><span>${won(1e7*5348.86/9052.42)}</span></div>
+    <div class="btns"><button class="bt y" id="toStory" type="button">↓ 2026 코스피 이야기 보기</button><button class="bt g" id="retry" type="button">다른 선택으로 다시 타기</button></div></div>`;
+  $('layer').appendChild(el); $('tap').style.display='none'; AU.sfx('fanfare'); filmDone = true; $('snd').style.display='block';
+  document.documentElement.classList.remove('lock'); $('down').style.display='block';
+  $('toStory').onclick = () => $('story').scrollIntoView({behavior:'smooth'});
+  $('retry').onclick = () => location.reload();
+}
+$('again').onclick = () => { scrollTo(0,0); location.reload(); };
+
+/* ── 소리: AU 엔진(아래)에서 처리 ── */
+function beep(f,d,type){ AU.tone(f,d,type); }
+
+
+/* ── 프레임 루프 ── */
+let fear = 10, lastT = performance.now();
+function loop(t){
+  const dt = Math.max(1, Math.min(60, t-lastT)); lastT = t;
+  const r = cam.ride;
+  if(r){
+    const down = lerpAt(cam.z+3,'v') < lerpAt(cam.z,'v') - 1;
+    const tgt = down ? 40 : 13;
+    cam.speed += ((tgt*(lev()?1.5:1)) - cam.speed) * (down ? 0.03 : 0.06);
+    cam.z += cam.speed*dt/1000;
+    if(r.ff) cam.z = Math.max(cam.z, r.end - 0.01);
+    const v = lerpAt(cam.z,'v'); checkLiq(v);
+    const sg = segAt(Math.floor(cam.z)); if(sg.mark && !r.marks.has(sg.mark)){ r.marks.add(sg.mark); AU.sfx(down?'down':'up'); if(!st.liq || $('cap').textContent.indexOf('반대매매')<0){ const c=$('cap'); c.textContent = (down?'▼ ':'▲ ') + sg.mark.toLocaleString('ko-KR') + (down?' 아래로':' 돌파'); c.classList.add('on'); clearTimeout(r.ct); r.ct = setTimeout(()=>c.classList.remove('on'), 1100); } }
+    cam.shake = down && cam.speed>12 ? (lev()?1.6:1) : 0;
+    if(cam.z >= r.end){ cam.z = r.end; cam.speed = 0; cam.shake = 0; AU.sfx('brake'); r.done(); }
+  } else { cam.speed *= 0.9; cam.shake = 0; }
+  const v = lerpAt(cam.z,'v'), down = !!r && lerpAt(cam.z+3,'v') < v - 1;
+  const ci = Math.min(st.picks.length, 3);
+  fear += ((r ? Math.min(100,(down?88:35)+(lev()?12:0)) : S[ci].fear) - fear)*0.05;
+  if(inv() || st.picks.length===0) drawFP(t); else drawSide(t);
+  const val = st.cash + st.units*v - st.debt, ret = (val/1e7-1)*100;
+  let dl = WP[0].d; const wx = lerpAt(cam.z,'wx'); for(const w of WP) if(wx >= w.x-1) dl = w.d;
+  $('h-date').textContent = r ? r.label : dl;
+  $('h-idx').textContent = f2(v); $('h-idx').className = 'n ' + (down?'dn':'up');
+  $('h-val').textContent = Math.round(val).toLocaleString('ko-KR');
+  $('h-ret').textContent = (ret>=0?'+':'') + ret.toFixed(1) + '%'; $('h-ret').className = ret>=0?'up':'dn';
+  $('h-fear').textContent = Math.round(fear); $('h-bar').style.width = Math.round(fear)+'%';
+  $('h-pos').textContent = inv() ? (lev() ? '2배속 탑승 (빚투)' : '탑승 중') : (st.liq ? '강제 하차 · 구경' : (st.picks.length ? '하차 · 구경 중' : '탑승 전'));
+  audioTick(t, r, down);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+function skipToStory(){
+  filmDone = true; document.documentElement.classList.remove('lock');
+  $('tap').style.display='none'; $('snd').style.display='block'; $('down').style.display='block';
+  $('story').scrollIntoView({behavior:'auto'});
+}
+$('b-skip').onclick = skipToStory;
+if(location.hash === '#story'){ $('black').classList.add('off'); $('cv').classList.add('on'); $('hud').classList.add('on'); requestAnimationFrame(skipToStory); setTimeout(skipToStory, 300); }
+else film();
+
+/* ── 2부: 스크롤 해설 ── */
+let lastTick = 0;
+const io = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting && !e.target.classList.contains('in')){ e.target.classList.add('in'); const n = performance.now(); if(n-lastTick>140){ AU.sfx('tick'); lastTick = n; } } }), {threshold:.25});
+document.querySelectorAll('.rv, .tl2 li').forEach(el => io.observe(el));
+// 평면 선 그래프 (3D를 못 그릴 때 대체)
+function chart2D(){ $('bc3').style.display='none'; $('bc2d').style.display='';
+  const svg = $('bc'), box = svg.parentNode, NS = 'http://www.w3.org/2000/svg';
+  let len = 0, W = 0, peakX = 0, els = [];
+  const fmt = (v) => v.toLocaleString('ko-KR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  function build(){
+    W = box.clientWidth; const H = Math.round(Math.min(600, Math.max(360, innerHeight*0.66))), sm = W < 560;
+    const ml = sm ? 44 : 70, mr = sm ? 14 : 28, mt = 70, mb = 48, lo = 4300, hi = 9400;
+    const X = (x) => ml + (x-30)/940*(W-ml-mr), Y = (v) => mt + (1-(v-lo)/(hi-lo))*(H-mt-mb);
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('height', H);
+    const P = WP.map(w => [X(w.x), Y(w.v)]); peakX = P[2][0];
+    const line = P.map((p,k)=>(k?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+    const area = line + ` L${P[6][0]} ${H-mb} L${P[0][0]} ${H-mb} Z`;
+    const pf = ((peakX)/W*100).toFixed(1);
+    let h = `<defs><linearGradient id="bcg" x1="0" x2="${W}" y1="0" y2="0" gradientUnits="userSpaceOnUse"><stop offset="${pf-0.1}%" stop-color="#ff3b5c"/><stop offset="${pf}%" stop-color="#3d8bff"/><stop offset="96%" stop-color="#3d8bff"/><stop offset="96.2%" stop-color="#ff3b5c"/></linearGradient>
+      <linearGradient id="bca" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <mask id="bcm"><rect id="bcr" x="0" y="0" width="0" height="${H}" fill="#fff"/></mask>
+      <filter id="bcglow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+    [5000,7000,9000].forEach(v => { h += `<line x1="${ml}" x2="${W-mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#1d1c28"/><text x="${ml-10}" y="${Y(v)+4}" text-anchor="end" class="ax">${v.toLocaleString('ko-KR')}</text>`; });
+    h += `<line x1="${ml}" x2="${W-mr}" y1="${H-mb}" y2="${H-mb}" stroke="#333"/>`;
+    h += `<path d="${area}" fill="url(#bca)" mask="url(#bcm)"/><path d="${area}" fill="url(#bcg)" fill-opacity=".14" mask="url(#bcm)"/>`;
+    h += `<path id="bcl" d="${line}" fill="none" stroke="url(#bcg)" stroke-width="${sm?3:4}" stroke-linejoin="round" stroke-linecap="round" filter="url(#bcglow)"/>`;
+    [[0,'1월'],[2,'6월'],[6,'12월']].forEach(([k,d]) => { h += `<text x="${P[k][0]}" y="${H-mb+24}" class="ax" text-anchor="${k===0?'start':k===6?'end':'middle'}" data-x="${P[k][0]}">${d}</text>`; });
+    const dot = (k,col) => `<circle cx="${P[k][0]}" cy="${P[k][1]}" r="${sm?5:6}" fill="#000" stroke="${col}" stroke-width="2.5"/>`;
+    h += `<g class="lb" data-x="${P[2][0]}">${dot(2,'#ff3b5c')}<text x="${P[2][0]}" y="${P[2][1]-18}" text-anchor="middle" class="nm">최고 9,114</text></g>`;
+    h += `<g class="lb" data-x="${P[5][0]}">${dot(5,'#3d8bff')}<text x="${P[5][0]-14}" y="${P[5][1]-14}" text-anchor="end" class="nm">바닥 4,697</text></g>`;
+    h += `<g class="br" data-x="${P[2][0]}"><text x="${(P[0][0]+P[2][0])/2 + (sm?6:20)}" y="${Y(7300)}" text-anchor="end" class="big2 up2" style="${sm?'font-size:26px':''}">+84%</text></g>`;
+    h += `<g class="br" data-x="${P[5][0]}"><text x="${(P[3][0]+P[4][0])/2 - (sm?4:10)}" y="${Y(5400)}" text-anchor="end" class="big2 dn2" style="${sm?'font-size:26px':''}">−48%</text></g>`;
+    svg.innerHTML = h;
+    len = $('bcl').getTotalLength(); const l = $('bcl'); l.style.strokeDasharray = len; l.style.strokeDashoffset = len;
+    els = [...svg.querySelectorAll('[data-x]')];
+    upd();
+  }
+  function upd(){
+    const r = box.getBoundingClientRect(), p = Math.max(0, Math.min(1, (innerHeight*0.85 - r.top) / (r.height*0.9)));
+    const l = $('bcl'); if(!l) return; l.style.strokeDashoffset = len*(1-p); $('bcr').setAttribute('width', W*p);
+    els.forEach(e => e.classList.toggle('on', +e.dataset.x <= W*p + 2));
+  }
+  new ResizeObserver(build).observe(box); addEventListener('scroll', upd, {passive:true});
+}
+// 3D 입체 그래프 (Three.js)
+function chart3D(){
+  const box = $('bc3'), cvs = box.querySelector('canvas');
+  let R; try { R = new THREE.WebGLRenderer({canvas:cvs, antialias:true, alpha:true}); } catch(e){ chart2D(); return; }
+  R.setPixelRatio(Math.min(2, devicePixelRatio||1)); R.localClippingEnabled = true;
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(34, 1, 0.1, 200);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.45));
+  const d1 = new THREE.DirectionalLight(0xffffff, 0.9); d1.position.set(-6, 14, 12); scene.add(d1);
+  const d2 = new THREE.DirectionalLight(0x8899ff, 0.35); d2.position.set(10, 4, -8); scene.add(d2);
+  const X = (x) => -10 + (x-30)/940*20, Yv = (v) => (v-4300)/5100*9, DEP = 1.8;
+  const P = WP.map(w => [X(w.x), Yv(w.v)]);
+  const clip = new THREE.Plane(new THREE.Vector3(-1,0,0), -10.5);
+  const mat = (c, e) => new THREE.MeshStandardMaterial({color:c, emissive:e, emissiveIntensity:.35, roughness:.45, metalness:.1, clippingPlanes:[clip]});
+  function slab(i0, i1, col, em){
+    const sh = new THREE.Shape(); sh.moveTo(P[i0][0], 0); for(let k=i0;k<=i1;k++) sh.lineTo(P[k][0], P[k][1]); sh.lineTo(P[i1][0], 0); sh.lineTo(P[i0][0], 0);
+    const g = new THREE.ExtrudeGeometry(sh, {depth:DEP, bevelEnabled:true, bevelThickness:.06, bevelSize:.06, bevelSegments:2});
+    const m = new THREE.Mesh(g, mat(col, em)); m.position.z = -DEP/2; scene.add(m);
+    for(let k=i0;k<i1;k++){ const a = new THREE.Vector3(P[k][0], P[k][1]+.07, DEP/2+.07), b = new THREE.Vector3(P[k+1][0], P[k+1][1]+.07, DEP/2+.07);
+      const t = new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(a,b), 8, .07, 8, false), new THREE.MeshBasicMaterial({color:col===0xc4203f?0xff6b86:col===0x2a63c9?0x8fc0ff:0xff6b86, clippingPlanes:[clip]})); scene.add(t); }
+  }
+  slab(0, 2, 0xc4203f, 0x5a0a1c); slab(2, 5, 0x2a63c9, 0x0a1d4a); slab(5, 6, 0xc4203f, 0x5a0a1c);
+  const grid = new THREE.GridHelper(26, 26, 0x2a2838, 0x17161f); grid.position.y = -0.01; scene.add(grid);
+  const lm = new THREE.LineBasicMaterial({color:0x2a2838});
+  [5000,7000,9000].forEach(v => { const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-10.4, Yv(v), -DEP/2-.3), new THREE.Vector3(10.4, Yv(v), -DEP/2-.3)]); scene.add(new THREE.Line(g, lm)); });
+  const tags = [];
+  const tag = (txt, pos, cls, revealX, color) => { const el = document.createElement('div'); el.className = 't3 ' + (cls||''); el.textContent = txt; if(color) el.style.color = color; box.appendChild(el); tags.push({el, pos:new THREE.Vector3(...pos), revealX}); };
+  [5000,7000,9000].forEach(v => tag(v.toLocaleString('ko-KR'), [-10.6, Yv(v), -DEP/2-.3], 'ax', -99));
+  tag('1월', [P[0][0], -.15, DEP/2+.4], 'mo', -99); tag('6월', [P[2][0], -.15, DEP/2+.4], 'mo', -99); tag('12월', [P[6][0], -.15, DEP/2+.4], 'mo', -99);
+  tag('최고 9,114', [P[2][0], P[2][1]+.45, 0], '', P[2][0]);
+  tag('바닥 4,697', [P[5][0]-.2, P[5][1]+.55, 0], '', P[5][0]);
+  tag('+84%', [(P[0][0]+P[2][0])/2 - 1.2, (P[0][1]+P[2][1])/2 + 1.6, 0], 'pct', P[2][0], '#ff6b86');
+  tag('−48%', [(P[3][0]+P[4][0])/2 + .4, (P[3][1]+P[4][1])/2 + 1.6, 0], 'pct', P[5][0], '#8fc0ff');
+  let W = 0, H = 0, vis = false, p = 0, pc = 0;
+  function size(){ W = box.clientWidth; H = box.clientHeight; R.setSize(W, H, false); cam.aspect = W/H; cam.updateProjectionMatrix(); }
+  new ResizeObserver(size).observe(box); size();
+  new IntersectionObserver(es => es.forEach(e => vis = e.isIntersecting)).observe(box);
+  addEventListener('scroll', () => { const r = box.getBoundingClientRect(); p = Math.max(0, Math.min(1, (innerHeight*0.85 - r.top) / (r.height*0.95))); }, {passive:true});
+  const v3 = new THREE.Vector3();
+  function frame(t){
+    requestAnimationFrame(frame); if(!vis) return;
+    pc += (p - pc)*0.08;
+    clip.constant = -10.4 + pc*21;
+    const rad = Math.max(27, 11.8/(0.3057*cam.aspect)), az = -0.62 + pc*0.95 + Math.sin(t/3000)*0.03, el = 0.24 + (1-pc)*0.1;
+    cam.position.set(Math.sin(az)*Math.cos(el)*rad, 3.6 + Math.sin(el)*rad, Math.cos(az)*Math.cos(el)*rad); cam.lookAt(0, 3.4, 0);
+    R.render(scene, cam);
+    tags.forEach(o => { v3.copy(o.pos).project(cam); o.el.style.left = ((v3.x+1)/2*W) + 'px'; o.el.style.top = ((1-v3.y)/2*H) + 'px'; o.el.classList.toggle('on', o.revealX <= clip.constant - .05 && v3.z < 1); });
+  }
+  requestAnimationFrame(frame);
+}
+if(window.THREE){ try { chart3D(); } catch(e){ console.warn(e); chart2D(); } } else chart2D();
+// 50단 탑
+$('stk50').insertAdjacentHTML('afterbegin', Array.from({length:50},(_,k)=>`<div class="slab" style="transition-delay:${(49-k)*30}ms"></div>`).join(''));
+// 115 vs 787 점
+// 용어 카드
+const KW = [
+  ['코스피','시장 전체의 성적표','한국 주식시장 <mark>전체의 평균 점수</mark>예요.','1월, 처음으로 5,000 돌파'],
+  ['시가총액 가중','큰 종목이 더 크게 반영','<mark>큰 회사</mark>가 오르면 지수도 크게 올라요.','삼성전자·SK하이닉스가 시총의 절반 이상'],
+  ['사이드카','시장의 비상 브레이크','시장이 급변하면 매도 주문을 <mark>5분 멈춰요</mark>.','7월 2일, 올해 30번째 발동'],
+  ['반대매매','증권사의 강제 매도','빚으로 산 주식을 증권사가 <mark>강제로 팔아요</mark>.','11월 9일 하루 379억 원'],
+  ['외국인 순매도','판 돈 > 산 돈','외국인이 산 것보다 <mark>더 많이 팔았다</mark>는 뜻이에요.','11월 20일 외국인 −1조1,320억'],
+  ['EPS','주식 1주가 번 돈','주식 1주당 회사가 번 <mark>이익</mark>이에요.','주가는 −48%, 이익 예상은 +30% 이상']
+];
+$('cards').innerHTML = KW.map(([a,b,df,ex])=>`<div class="card" tabindex="0" role="button" aria-label="${esc(a)} 뜻 보기"><div><div class="f">${esc(a)}<small>${esc(b)}</small><span class="hint">눌러서 뒤집기 ↻</span></div><div class="k"><div style="font-size:12px;font-weight:700;color:#c0002a">${esc(a)}</div><div class="df">${df}</div><div class="ex"><span>2026년엔</span>${esc(ex)}</div></div></div></div>`).join('');
+$('cards').querySelectorAll('.card').forEach(c => { c.onclick = () => c.classList.toggle('on'); c.onkeydown = (e) => { if(e.key==='Enter'||e.key===' '){ e.preventDefault(); c.classList.toggle('on'); } }; });
+
+/* ── 풀스크린 스크롤 장면 엔진 ── */
+const PLAIN = getComputedStyle(document.documentElement).getPropertyValue('--plain').trim() || 'Noto Sans KR, sans-serif';
+const DPR = Math.min(2, devicePixelRatio || 1);
+const thermal = (t) => { const st = [[26,5,51],[122,31,162],[232,54,79],[255,154,31],[255,233,92]]; t = Math.max(0,Math.min(1,t))*4; const i = Math.min(3,Math.floor(t)), f = t-i, a = st[i], b = st[i+1]; return `rgb(${a.map((c,k)=>Math.round(c+(b[k]-c)*f)).join(',')})`; };
+const SCN = {};
+function setup(el){
+  const pin = el.querySelector('.pin'), cvs = el.querySelector('canvas'), q = (c) => el.querySelector(c);
+  const o = {el, pin, cvs, ctx: cvs ? cvs.getContext('2d') : null, q, step:-1, cur:{}, tgt:{}, W:0, H:0};
+  o.size = () => { o.W = pin.clientWidth; o.H = pin.clientHeight; if(cvs){ cvs.width = o.W*DPR; cvs.height = o.H*DPR; o.ctx.setTransform(DPR,0,0,DPR,0,0); } };
+  o.size(); addEventListener('resize', () => { o.size(); o.layout && o.layout(); });
+  return o;
+}
+function sub(o, html){ const s = o.q('.sub'); if(s.dataset.h === html) return; s.classList.remove('on'); s.dataset.h = html; setTimeout(()=>{ s.innerHTML = html; s.classList.add('on'); }, 220); }
+const CUE = [['ring','ping'],['box','hit'],['fact','whoosh'],['nt','buzz'],['arc','sweep'],['title','tick'],['legend2','tick']];
+const on = (el, v) => { if(!el) return; const was = el.classList.contains('on'); el.classList.toggle('on', !!v); if(v && !was){ const c = CUE.find(([k]) => el.classList.contains(k)); if(c) AU.sfx(c[1]); } };
+function lineTo(ln, x1,y1,x2,y2){ ln.setAttribute('x1',x1); ln.setAttribute('y1',y1); ln.setAttribute('x2',x2); ln.setAttribute('y2',y2); ln.style.setProperty('--len', Math.hypot(x2-x1,y2-y1)+2); }
+
+/* (1) 공포 온도 + 아크 */
+{
+  const o = setup($('scHeat')); SCN.heat = o; o.cur.tm = 0; o.tgt.tm = 0;
+  const px = (x) => o.W*0.07 + (x-30)/940*o.W*0.86, py = (v) => o.H*0.74 - (v-4300)/5100*o.H*0.56;
+  const vAtX = (x) => { for(let k=0;k<WP.length-1;k++){ const a=WP[k], b=WP[k+1]; if(x<=b.x) return a.v+(b.v-a.v)*(x-a.x)/(b.x-a.x); } return WP[WP.length-1].v; };
+  o.layout = () => {
+    const P1 = [px(WP[2].x), py(WP[2].v)], P2 = [px(WP[5].x), py(WP[5].v)], mx = (P1[0]+P2[0])/2;
+    const apex = Math.max(o.H*0.2, Math.min(P1[1],P2[1]) - o.H*0.04), c = (4*apex - P1[1] - P2[1])/2;
+    const arc = o.q('.arc'); arc.setAttribute('d', `M${P1[0]} ${P1[1]} Q${mx} ${c} ${P2[0]} ${P2[1]}`); arc.style.setProperty('--len', 3000);
+    const t = o.q('.title'); t.style.left = mx+'px'; t.style.top = (apex-10)+'px';
+    const cl = (x) => Math.max(90, Math.min(o.W-90, x));
+    const a = o.q('.t1'), b = o.q('.t2'); a.style.left = cl(P1[0])+'px'; a.style.top = (P1[1]+9)+'px'; b.style.left = cl(P2[0])+'px'; b.style.top = (P2[1]+9)+'px';
+    const r = o.q('.ring'), R = Math.min(o.W,o.H)*0.13; r.style.left = P2[0]+'px'; r.style.top = P2[1]+'px'; r.style.width = r.style.height = R*2+'px';
+    const bx = o.W < 700 ? o.W*0.5 : o.W*0.42, by = o.W < 700 ? o.H*0.3 : o.H*0.4; const box = o.q('.box'); box.style.left = bx+'px'; box.style.top = by+'px';
+    lineTo(o.q('.l1'), P2[0]-R*0.7, P2[1]-R*0.7, bx+60, by+50);
+    o.q('.dim').style.background = `radial-gradient(circle at ${P2[0]}px ${P2[1]}px, transparent ${R}px, rgba(0,0,0,.62) ${R+2}px)`;
+  };
+  o.layout();
+  o.update = (p) => {
+    const step = p<.18?0 : p<.4?1 : p<.62?2 : p<.82?3 : 4;
+    o.tgt.tm = step===1||step===2 ? 1 : step===3 ? .35 : step===4 ? .2 : 0;
+    on(o.q('.legend2'), step===1||step===2); on(o.q('.ring'), step===2); on(o.q('.dim'), step===2); on(o.q('.box'), step===2); on(o.q('.l1'), step===2);
+    on(o.q('.arc'), step>=3); on(o.q('.title'), step===3); on(o.q('.t1'), step===3); on(o.q('.t2'), step===3); on(o.q('.fact'), step===4);
+    sub(o, ['2026년 코스피. 1월 22일 4,952에서 출발한 선.', '이번엔 <em>공포의 온도</em>로 칠해 봅니다. 정점에서 멀어질수록 뜨거워집니다.', '11월 25일, 가장 뜨거운 지점. 최고 종가보다 <em>48.46%</em> 낮았다.', '6월 22일 정점에서 11월 25일 바닥까지, 걸린 시간은 <em>다섯 달</em>.', ''][step]);
+  };
+  o.draw = (t) => {
+    const g = o.ctx, W = o.W, H = o.H; o.cur.tm += (o.tgt.tm - o.cur.tm)*0.05; const tm = o.cur.tm;
+    const bg = g.createLinearGradient(0,0,0,H); bg.addColorStop(0,'#05050c'); bg.addColorStop(1,'#120a22'); g.fillStyle = bg; g.fillRect(0,0,W,H);
+    for(let k=0;k<70;k++){ const x = (k*137.5)%W, y = (k*71.3)%(H*0.5); g.fillStyle = `rgba(255,255,255,${0.15+0.25*Math.abs(Math.sin(t/900+k))})`; g.fillRect(x,y,2,2); }
+    let peak = 0; const step = 4;
+    for(let X=px(30); X<=px(970); X+=step){ const wx = 30 + (X-px(30))/(o.W*0.86)*940, v = vAtX(wx); peak = Math.max(peak, v); const y = py(v), dd = 1 - v/peak;
+      g.fillStyle = `rgba(255,255,255,${0.07*(1-tm)})`; g.fillRect(X, y, step, H*0.86-y);
+      if(tm>0.01){ g.globalAlpha = tm; g.fillStyle = thermal(0.12 + dd/0.5*0.88); g.fillRect(X, y, step, H*0.86-y); g.globalAlpha = tm*0.35; g.fillRect(X, 0, step, y); g.globalAlpha = 1; } }
+    for(let k=0;k<60;k++){ const bw = 18 + (k*29)%26, bh = H*0.05 + ((k*47)%9)*H*0.012, x = (k*41.7)%(W+40) - 20; g.fillStyle = '#07060e'; g.fillRect(x, H*0.86-bh, bw, bh); for(let yy=H*0.86-bh+6; yy<H*0.86-4; yy+=9) if((k+yy)%3) { g.fillStyle = 'rgba(255,210,63,.35)'; g.fillRect(x+5, yy, 2, 2); } }
+    g.fillStyle = '#030306'; g.fillRect(0, H*0.86, W, H*0.14);
+    g.save(); g.shadowColor = tm>.5 ? '#ffe95c' : '#ffffff'; g.shadowBlur = 16; g.strokeStyle = '#fff'; g.lineWidth = 3.5; g.lineJoin = 'round'; g.beginPath();
+    WP.forEach((w,k)=>{ const x=px(w.x), y=py(w.v); k?g.lineTo(x,y):g.moveTo(x,y); }); g.stroke(); g.restore();
+    g.fillStyle = '#fff'; g.font = `500 ${Math.max(12,W*0.011)}px ${PLAIN}`; g.textAlign = 'center';
+    [[0,'1.22'],[2,'6.22'],[5,'11.25'],[6,'12.2']].forEach(([k,lab])=>{ g.fillStyle='rgba(255,255,255,.65)'; g.fillText(lab, px(WP[k].x), H*0.86+22); });
+  };
+}
+
+/* (2) 전광판 */
+{
+  const o = setup($('scLed')); SCN.led = o; o.cur.sw = 0; o.tgt.sw = 0; o.cur.z = 0;
+  const COLS = 41, ROWS = 22, N = COLS*ROWS; const order = Array.from({length:N},(_,k)=>k);
+  let seed = 7; const rnd = () => (seed = (seed*16807)%2147483647)/2147483647; for(let k=N-1;k>0;k--){ const j = Math.floor(rnd()*(k+1)); [order[k],order[j]] = [order[j],order[k]]; }
+  const isUp = new Uint8Array(N); order.slice(0,115).forEach(k=>isUp[k]=1);
+  o.layout = () => {
+    const cx = o.W/2, cy = o.H*0.15, R = Math.min(o.W*0.22, o.H*0.11);
+    const r = o.q('.ring'); r.style.left = cx+'px'; r.style.top = cy+'px'; r.style.width = R*2.4+'px'; r.style.height = R*2.4+'px';
+    o.q('.dim').style.background = `radial-gradient(circle at ${cx}px ${cy}px, transparent ${R*1.2}px, rgba(0,0,0,.65) ${R*1.2+2}px)`;
+    const bx = o.W < 700 ? o.W*0.5 : o.W*0.72, by = o.W < 700 ? o.H*0.55 : o.H*0.55; const box = o.q('.box'); box.style.left = bx+'px'; box.style.top = by+'px';
+    lineTo(o.q('.l1'), cx + R*0.85, cy + R*0.85, bx - (o.W<700?0:60), by - 60);
+  };
+  o.layout();
+  o.update = (p) => {
+    const step = p<.2?0 : p<.45?1 : p<.72?2 : 3;
+    if(step>=2 && o.tgt.sw===0) AU.sfx('sweep'); o.tgt.sw = step>=2 ? 1.15 : 0;
+    o.cvs.style.transformOrigin = '50% 15%'; o.cvs.style.transform = step===1 ? 'scale(1.3)' : 'none';
+    on(o.q('.ring'), step===1); on(o.q('.dim'), step===1); on(o.q('.box'), step===1); on(o.q('.l1'), step===1);
+    on(o.q('.cnt'), step===2); on(o.q('.fact'), step===3);
+    sub(o, ['6월 19일 오전. 객장 전광판이 <em>온통 빨갛게</em> 보였다.', '지수는 사상 최고. 모두가 오른 줄 알았다.', '그런데 종목 하나하나에 불을 켜 보면 — 오른 건 <em>115개</em>, 내린 건 <em>787개</em>.', ''][step]);
+  };
+  o.draw = (t) => {
+    const g = o.ctx, W = o.W, H = o.H; o.cur.sw += (o.tgt.sw - o.cur.sw)*0.03; const sw = o.cur.sw;
+    g.fillStyle = '#040407'; g.fillRect(0,0,W,H);
+    g.fillStyle = '#0c0c12'; g.fillRect(W*0.04, H*0.03, W*0.92, H*0.21);
+    g.textAlign = 'center'; g.fillStyle = '#9aa'; g.font = `500 ${Math.max(12,H*0.022)}px ${PLAIN}`; g.fillText('KOSPI · 2026.06.19 장중', W/2, H*0.075);
+    g.save(); g.shadowColor = '#ff3b5c'; g.shadowBlur = 24; g.fillStyle = '#ff3b5c'; g.font = `700 ${Math.min(H*0.1, W*0.11)}px ${PLAIN}`; g.fillText('9,385.59 ▲', W/2, H*0.19); g.restore();
+    const x0 = W*0.05, y0 = H*0.27, aw = W*0.9, ah = H*0.6, tw = aw/COLS, th = ah/ROWS, gap = Math.max(1, tw*0.14);
+    for(let k=0;k<N;k++){ const c = k%COLS, r = Math.floor(k/COLS), shown = c/COLS < sw - (r%3)*0.02;
+      const up = shown ? isUp[k] : 1; const fl = 0.75 + 0.25*Math.sin(t/300 + k*1.7);
+      g.fillStyle = up ? `rgba(255,59,92,${fl})` : `rgba(61,139,255,${fl*0.9})`;
+      g.fillRect(x0 + c*tw + gap/2, y0 + r*th + gap/2, tw-gap, th-gap); }
+    const sx = x0 + Math.min(1,sw)*aw; if(sw>0.02 && sw<1.1){ g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(sx, y0-6, 2, ah+12); }
+    g.fillStyle = 'rgba(0,0,0,.25)'; for(let y=0;y<H;y+=3) g.fillRect(0,y,W,1);
+  };
+}
+
+/* (3) 3D 휴대폰 */
+{
+  const o = setup($('scPhone')); SCN.phone = o;
+  o.update = (p) => {
+    const ph = o.q('.phone'); ph.style.setProperty('--ry', (-30 + p*40) + 'deg');
+    const f = Math.max(0, Math.min(1, (p-0.08)/0.62)), v = 9052.42 + (4869.96-9052.42)*f, ratio = 2*v/9052.42*100;
+    o.q('.ix').textContent = Math.round(v).toLocaleString('ko-KR'); o.q('.pd').textContent = f<0.3 ? '6월 19일' : f<0.6 ? '7월 2일 이후' : f<0.98 ? '10~11월' : '11월 20일';
+    o.q('.rv2').textContent = Math.round(ratio) + '%'; const bar = o.q('.rb i'); bar.style.width = Math.min(100, ratio/2) + '%'; bar.style.background = ratio < 140 ? '#ff3b5c' : ratio < 170 ? '#ff9a1f' : '#ffd23f';
+    on(o.q('.n1'), ratio < 175); on(o.q('.n2'), ratio < 140); on(o.q('.n3'), p > 0.74); ph.classList.toggle('alarm', ratio < 140);
+    on(o.q('.box'), p > 0.74);
+    sub(o, p < .2 ? '6월 19일, 빚을 내 2배로 탄 계좌. 담보비율 200%로 출발.' : ratio >= 140 ? '코스피가 내려갈수록 <em>담보비율</em>도 함께 내려간다.' : p <= 0.74 ? '140% 기준선 아래. 증권사의 독촉이 시작된다.' : p < .88 ? '그리고 증권사가 <em>내 주식을 강제로 판다</em>. 반대매매다.' : '빌린 돈으로 쌓은 탑은 <em>남이 무너뜨린다</em>.');
+  };
+}
+
+
+/* (4) 그해의 목소리 */
+{
+  const o = setup($('scVoices')); SCN.voices = o; o.cur.x = 30;
+  const VO = [
+    {x:62,  d:'1월 27일 · 종가 기준 첫 5,000', q:'실적과 자본시장 체질 개선을 기반으로 한 자본시장의 단계적 도약', who:'한국거래소', src:'뉴시스 보도 인용'},
+    {x:482, d:'6월 19일 · 장중 9,385.59', q:'굉장히 과열됐고요.', who:'정철진 경제평론가 (빚투 38조 원을 두고)', src:'YTN 이슈플러스 인용'},
+    {x:780, d:'10월 15일 · 코스피 8%대 폭락', q:'주가가 실시간으로 내려가는 모습을 지켜보는 게 너무 괴롭다', who:'은행 대출로 반도체주에 투자한 20대 직장인 오모 씨', src:'전자신문 보도 인용'},
+    {x:938, d:'11월 23일 · 장중 4,600 아래', q:'더 떨어질까 봐 증권사 앱을 아예 지웠다', who:'온라인 주식 커뮤니티의 한 투자자', src:'파이낸셜뉴스 보도 인용'},
+    {x:970, d:'12월 · 다시 1월 수준으로', q:'헐거워진 잔고', who:'지수는 1월과 비슷해졌지만 달라진 것 — 한 경제부 기자의 칼럼', src:'세계일보 [기자가만난세상] 인용'}
+  ];
+  const px = (x) => o.W*0.07 + (x-30)/940*o.W*0.86, py = (v) => o.H*0.82 - (v-4300)/5100*o.H*0.5;
+  const vAtX = (x) => { for(let k=0;k<WP.length-1;k++){ const a=WP[k], b=WP[k+1]; if(x<=b.x) return a.v+(b.v-a.v)*(x-a.x)/(b.x-a.x); } return WP[WP.length-1].v; };
+  let last = -1;
+  o.update = (p) => {
+    const k = Math.min(VO.length-1, Math.floor(p*VO.length*0.999)); o.tx = VO[k].x;
+    if(k !== last){ last = k; const c = $('vcard'), v = VO[k]; c.classList.remove('on');
+      AU.sfx('whoosh'); setTimeout(()=>{ c.innerHTML = `<div style="font-size:13px;color:#ffd23f;letter-spacing:1px;margin-bottom:6px">${esc(v.d)}</div><div class="q">“</div>${esc(v.q)}<small>— ${esc(v.who)} · ${esc(v.src)}</small>`; c.classList.add('on'); }, 250); }
+    sub(o, `<span style="font-size:.8em;color:#bbb">${k+1} / ${VO.length}</span>`);
+  };
+  o.draw = (t) => {
+    const g = o.ctx, W = o.W, H = o.H; o.cur.x += ((o.tx||30) - o.cur.x)*0.06;
+    g.fillStyle = '#060608'; g.fillRect(0,0,W,H);
+    g.save(); g.globalAlpha = .55; g.strokeStyle = '#fff'; g.lineWidth = 3; g.shadowColor = '#fff'; g.shadowBlur = 12; g.beginPath();
+    WP.forEach((w,k)=>{ const x=px(w.x), y=py(w.v); k?g.lineTo(x,y):g.moveTo(x,y); }); g.stroke(); g.restore();
+    const mx = px(o.cur.x), my = py(vAtX(o.cur.x));
+    g.strokeStyle = 'rgba(255,77,77,.6)'; g.setLineDash([4,6]); g.beginPath(); g.moveTo(mx, my); g.lineTo(mx, H*0.88); g.stroke(); g.setLineDash([]);
+    const pulse = 10 + 4*Math.sin(t/250); g.fillStyle = 'rgba(255,77,77,.25)'; g.beginPath(); g.arc(mx,my,pulse*2,0,7); g.fill();
+    g.fillStyle = '#ff4d4d'; g.beginPath(); g.arc(mx,my,8,0,7); g.fill(); g.strokeStyle = '#000'; g.lineWidth = 3; g.stroke();
+    g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0,0,W,H);
+  };
+}
+
+const scList = [...document.querySelectorAll('.sc')].map(el => SCN[el.dataset.k]);
+function scScroll(){ scList.forEach(o => { const r = o.el.getBoundingClientRect(); o.vis = r.top < innerHeight && r.bottom > 0; if(!o.vis) return; const p = Math.max(0, Math.min(1, -r.top / (r.height - innerHeight))); o.update(p); }); }
+addEventListener('scroll', scScroll, {passive:true}); addEventListener('resize', scScroll);
+function scLoop(t){ scList.forEach(o => { if(o.vis && o.draw) o.draw(t); }); requestAnimationFrame(scLoop); }
+scScroll(); requestAnimationFrame(scLoop);
+
+}
+</script>
+</body>
+</html>
