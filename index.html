@@ -21,6 +21,16 @@
 html,body{margin:0;background:#000;color:var(--ink);font:17px/1.7 'Noto Sans KR',system-ui,sans-serif;overflow-x:clip}
 html.lock,html.lock body{overflow:hidden}
 /* ── 1부: 영상 ── */
+#gate{position:absolute;inset:0;z-index:60;background:radial-gradient(ellipse at 50% 60%,#1a1430 0%,#000 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:24px;transition:opacity .8s}
+#gate.off{opacity:0;pointer-events:none}
+#gate .gt{font-family:var(--plain);font-size:13px;letter-spacing:.3em;color:#ffd23f}
+#gate h1{font-family:'Diphylleia',serif;font-weight:400;font-size:clamp(44px,8vw,96px);margin:0;color:#fff;line-height:1.05}
+#gate p{font-family:'Diphylleia',serif;font-size:clamp(18px,2.4vw,26px);color:#c9c4d8;margin:0 0 18px;line-height:1.5}
+#gate .go{font-family:var(--plain);font-size:18px;font-weight:700;color:#000;background:#ffd23f;border:0;border-radius:999px;padding:16px 34px;cursor:pointer;box-shadow:0 0 30px rgba(255,210,63,.45);animation:gp 1.8s ease-in-out infinite}
+#gate .go:hover{transform:scale(1.04)}
+@keyframes gp{50%{box-shadow:0 0 50px rgba(255,210,63,.75)}}
+#gate small{font-family:var(--plain);font-size:13px;color:#8d93a6}
+#gate .sk{background:none;border:0;color:#8d93a6;font-family:var(--plain);font-size:13px;text-decoration:underline;cursor:pointer;margin-top:18px}
 #film{position:relative;height:100vh;height:100svh;overflow:hidden;background:#000;user-select:none}
 #cv{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1.2s}
 #cv.on{opacity:1}
@@ -239,6 +249,7 @@ svg.ln .on{stroke-dashoffset:0}
   <div class="cap" id="cap"></div>
   <div id="black"><div class="l1" id="b1"></div><div class="l2" id="b2"></div><div class="l3" id="b3"></div></div>
   <div class="ctrl"><button class="cb" id="b-sound" type="button" aria-hidden="true" tabindex="-1" style="visibility:hidden">소리 끄기</button><button class="cb" id="b-ff" type="button">빨리 감기 ≫</button><button class="cb" id="b-skip" type="button">기사로 건너뛰기 ↓</button></div>
+  <div id="gate"><div class="gt">KOSPI LAND · 2026</div><h1>코스피 롤러코스터</h1><p>1,000만 원을 들고<br>2026년의 레일 위에 오르시겠습니까?</p><button class="go" id="go" type="button">🔊 탑승하기</button><small>소리와 함께 보면 더 좋아요</small><button class="sk" id="gskip" type="button">기사만 바로 보기 ↓</button></div>
   <div class="tap" id="tap">화면을 누르면 다음으로 넘어가요</div>
   <div class="downhint" id="down">↓ 스크롤해서 2026 코스피 이야기 보기</div>
 </section>
@@ -912,7 +923,11 @@ function skipToStory(){
 }
 $('b-skip').onclick = skipToStory;
 if(location.hash === '#story'){ $('black').classList.add('off'); $('cv').classList.add('on'); $('hud').classList.add('on'); requestAnimationFrame(skipToStory); setTimeout(skipToStory, 300); }
-else film();
+else {
+  const start = () => { userOff = false; AU.enable(); sndLabel(); $('gate').classList.add('off'); film(); };
+  $('go').onclick = start;
+  $('gskip').onclick = () => { $('gate').classList.add('off'); $('black').classList.add('off'); $('cv').classList.add('on'); $('hud').classList.add('on'); skipToStory(); };
+}
 
 /* ── 2부: 스크롤 해설 ── */
 let lastTick = 0;
