@@ -237,12 +237,12 @@ svg.ln .on{stroke-dashoffset:0}
   <div id="layer"></div>
   <div class="cap" id="cap"></div>
   <div id="black"><div class="l1" id="b1"></div><div class="l2" id="b2"></div><div class="l3" id="b3"></div></div>
-  <div class="ctrl"><button class="cb" id="b-sound" type="button">소리 켜기</button><button class="cb" id="b-ff" type="button">빨리 감기 ≫</button><button class="cb" id="b-skip" type="button">기사로 건너뛰기 ↓</button></div>
-  <div class="tap" id="tap">화면을 누르면 소리가 켜집니다 · 다시 누르면 다음으로</div>
+  <div class="ctrl"><button class="cb" id="b-sound" type="button" aria-hidden="true" tabindex="-1" style="visibility:hidden">소리 끄기</button><button class="cb" id="b-ff" type="button">빨리 감기 ≫</button><button class="cb" id="b-skip" type="button">기사로 건너뛰기 ↓</button></div>
+  <div class="tap" id="tap">화면을 누르면 다음으로 넘어가요</div>
   <div class="downhint" id="down">↓ 스크롤해서 2026 코스피 이야기 보기</div>
 </section>
 
-<button class="cb" id="snd" type="button" style="position:fixed;right:16px;bottom:16px;z-index:30;display:none">소리 켜기</button>
+<button class="cb" id="snd" type="button" style="position:fixed;right:16px;bottom:14px;z-index:40">소리 끄기</button>
 <main class="st" id="story">
   <div class="beat"><p class="big rv">방금 당신이 탄 레일은</p><p class="big rv d1">전부 <em class="y">실제 코스피</em>였습니다.</p><p class="small rv d2">2026년 1월 22일부터 12월 2일까지, 한국거래소 종가</p></div>
 
@@ -745,10 +745,22 @@ const AU = (() => {
   };
 })();
 let filmDone = false, userOff = false, endShown = false, lastClack = 0;
-function sndLabel(){ const t = AU.on ? '소리 끄기' : '소리 켜기'; $('b-sound').textContent = t; $('snd').textContent = t; }
+function sndLabel(){ const t = AU.on ? '소리 끄기' : '소리 켜기'; $('snd').textContent = t; }
 function toggleSound(){ if(AU.on){ AU.disable(); userOff = true; } else { AU.enable(); userOff = false; } sndLabel(); }
-$('b-sound').onclick = toggleSound; $('snd').onclick = toggleSound;
-$('film').addEventListener('pointerdown', (e) => { if(!AU.on && !userOff && !e.target.closest('button')){ AU.enable(); sndLabel(); $('tap').textContent = '화면을 누르면 다음으로 넘어가요'; } });
+$('snd').onclick = toggleSound;
+/* 소리 버튼: 영상 속 원래 자리(빨리 감기 왼쪽)에 고정 */
+let sndPos = null;
+function placeSnd(){
+  const ph = $('b-sound'), r = ph.getBoundingClientRect();
+  if(r.width && r.top < innerHeight && r.bottom > 0) sndPos = {right: innerWidth - r.right, bottom: innerHeight - r.bottom};
+  if(sndPos){ $('snd').style.right = sndPos.right + 'px'; $('snd').style.bottom = sndPos.bottom + 'px'; }
+}
+addEventListener('resize', () => { sndPos = null; placeSnd(); }); placeSnd(); setTimeout(placeSnd, 400);
+document.fonts && document.fonts.ready.then(placeSnd);
+/* 들어오자마자 소리 켜짐: 브라우저가 막으면 첫 터치·클릭·키 입력에 바로 재생 */
+AU.enable(); sndLabel();
+const wake = () => { if(!userOff) AU.enable(); };
+['pointerdown','touchend','keydown','click'].forEach(ev => addEventListener(ev, wake, {capture:true, passive:true}));
 function audioTick(t, r, down){
   const sy = $('story').getBoundingClientRect().top;
   let m;
@@ -843,7 +855,7 @@ function showEnd(){
     <div class="row"><span>1월 22일에 타서 끝까지</span><span>${won(1e7*5348.86/4952.53)}</span></div>
     <div class="row"><span>6월 19일에 타서 끝까지</span><span>${won(1e7*5348.86/9052.42)}</span></div>
     <div class="btns"><button class="bt y" id="toStory" type="button">↓ 2026 코스피 이야기 보기</button><button class="bt g" id="retry" type="button">다른 선택으로 다시 타기</button></div></div>`;
-  $('layer').appendChild(el); $('tap').style.display='none'; AU.sfx('fanfare'); filmDone = true; $('snd').style.display='block';
+  $('layer').appendChild(el); $('tap').style.display='none'; AU.sfx('fanfare'); filmDone = true;
   document.documentElement.classList.remove('lock'); $('down').style.display='block';
   $('toStory').onclick = () => $('story').scrollIntoView({behavior:'smooth'});
   $('retry').onclick = () => location.reload();
@@ -888,7 +900,7 @@ function loop(t){
 requestAnimationFrame(loop);
 function skipToStory(){
   filmDone = true; document.documentElement.classList.remove('lock');
-  $('tap').style.display='none'; $('snd').style.display='block'; $('down').style.display='block';
+  $('tap').style.display='none'; $('down').style.display='block';
   $('story').scrollIntoView({behavior:'auto'});
 }
 $('b-skip').onclick = skipToStory;
